@@ -1,0 +1,14 @@
+[Unit]
+Description=Flower Service for Celery Monitoring
+After=network.target redis-server.service
+
+[Service]
+Type=simple
+User=jjerez
+Group=sudo
+WorkingDirectory=/Openfields/colas
+ExecStart=/usr/local/bin/python3.9 -m celery -A Calyper_Valida_v4_cola flower --address=127.0.0.1 --port=5555 --broker=redis://localhost:6379/0
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

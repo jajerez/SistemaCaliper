@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Seguimiento y Reporte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <button class="menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Dashboard - Seguimiento y Reporte</h1>
+            </div>
+            <div class="header-right">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Buscar..." class="search-input">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                <button class="load-real-data-btn" onclick="loadRealData()" title="Cargar datos reales">
+                    <i class="fas fa-database"></i>
+                </button>
+                <button class="export-btn" id="exportBtn" title="Exportar datos">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="refresh-btn" onclick="loadData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Actualizar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#" class="nav-link active" data-module="overview">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Vista General
+                </a></li>
+                <li><a href="#" class="nav-link" data-module="projects">
+                    <i class="fas fa-project-diagram"></i>
+                    Proyectos
+                </a></li>
+                <li><a href="#" class="nav-link" data-module="milestones">
+                    <i class="fas fa-flag-checkered"></i>
+                    Hitos
+                </a></li>
+                <li><a href="#" class="nav-link" data-module="stages">
+                    <i class="fas fa-layer-group"></i>
+                    Etapas Mandante
+                </a></li>
+                <li><a href="#" class="nav-link" data-module="alerts">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Alertas
+                </a></li>
+                <li><a href="#" class="nav-link" data-module="reports">
+                    <i class="fas fa-chart-line"></i>
+                    Reportes
+                </a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Loading -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Cargando datos...</p>
+            </div>
+
+            <!-- Error -->
+            <div id="error" class="error hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p id="error-message">Error al cargar datos</p>
+            </div>
+
+            <!-- Overview View -->
+            <div id="overview-view" class="module-view">
+                <div class="page-header">
+                    <h2>Vista General - Seguimiento de Proyectos</h2>
+                    <p>Estado actual de todos los proyectos y próximos hitos</p>
+                </div>
+
+                <!-- KPIs -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3 id="total-proyectos">0</h3>
+                            <p>Total Proyectos</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3 id="proyectos-ejecucion">0</h3>
+                            <p>En Ejecución</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3 id="hitos-pendientes">0</h3>
+                            <p>Hitos Pendientes</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <h3 id="alertas-urgentes">0</h3>
+                            <p>Alertas Urgentes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Status Overview -->
+                <div class="section">
+                    <h3>Estado de Proyectos</h3>
+                    <div id="project-status-overview" class="status-grid">
+                        <!-- Los datos se cargarán dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Upcoming Milestones -->
+                <div class="section">
+                    <h3>Próximos Hitos</h3>
+                    <div id="upcoming-milestones" class="milestones-list">
+                        <!-- Los datos se cargarán dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Module Cards -->
+                <div class="module-grid">
+                    <div class="module-card" onclick="showModule('projects')">
+                        <div class="module-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h3>Proyectos</h3>
+                        <p>Gestión detallada de todos los proyectos</p>
+                    </div>
+
+                    <div class="module-card" onclick="showModule('milestones')">
+                        <div class="module-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <h3>Hitos</h3>
+                        <p>Seguimiento de entregables y avances</p>
+                    </div>
+
+                    <div class="module-card" onclick="showModule('stages')">
+                        <div class="module-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h3>Etapas Mandante</h3>
+                        <p>Control de etapas internas</p>
+                    </div>
+
+                    <div class="module-card" onclick="showModule('alerts')">
+                        <div class="module-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3>Alertas</h3>
+                        <p>Notificaciones y fechas críticas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects View -->
+            <div id="projects-view" class="module-view hidden">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showModule('overview')">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver
+                    </button>
+                    <h2>Gestión de Proyectos</h2>
+                </div>
+                <div id="projects-list" class="projects-grid">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Milestones View -->
+            <div id="milestones-view" class="module-view hidden">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showModule('overview')">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver
+                    </button>
+                    <h2>Seguimiento de Hitos</h2>
+                </div>
+                <div class="filters">
+                    <select id="project-filter" onchange="filterMilestones()">
+                        <option value="">Todos los proyectos</option>
+                    </select>
+                    <select id="status-filter" onchange="filterMilestones()">
+                        <option value="">Todos los estados</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En proceso">En proceso</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="En revisión">En revisión</option>
+                        <option value="En corrección">En corrección</option>
+                        <option value="Aprobado">Aprobado</option>
+                    </select>
+                </div>
+                <div id="milestones-list" class="milestones-grid">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Stages View -->
+            <div id="stages-view" class="module-view hidden">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showModule('overview')">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver
+                    </button>
+                    <h2>Etapas Mandante</h2>
+                </div>
+                <div id="stages-list" class="stages-grid">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Alerts View -->
+            <div id="alerts-view" class="module-view hidden">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showModule('overview')">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver
+                    </button>
+                    <h2>Alertas y Notificaciones</h2>
+                </div>
+                <div class="filters">
+                    <select id="alertStatusFilter" onchange="filterAlerts()">
+                        <option value="all">Todos los tipos</option>
+                        <option value="retraso">Retrasos</option>
+                        <option value="vencimiento">Vencimientos</option>
+                        <option value="progreso">Progreso</option>
+                    </select>
+                    <select id="priorityFilter" onchange="filterAlerts()">
+                        <option value="all">Todas las prioridades</option>
+                        <option value="crítica">Crítica</option>
+                        <option value="urgente">Urgente</option>
+                        <option value="advertencia">Advertencia</option>
+                    </select>
+                    <select id="projectFilter" onchange="filterAlerts()">
+                        <option value="all">Todos los proyectos</option>
+                    </select>
+                </div>
+                </div>
+                <div id="alerts-list" class="alerts-list">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Reports View -->
+            <div id="reports-view" class="module-view hidden">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showModule('overview')">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver
+                    </button>
+                    <h2>Reportes</h2>
+                </div>
+                <div class="reports-content">
+                    <div class="chart-container">
+                        <canvas id="project-status-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="milestone-progress-chart"></canvas>
+                    </div>
+                    <div id="project-progress-charts" class="project-charts-grid">
+                        <!-- Los gráficos de progreso por proyecto se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 

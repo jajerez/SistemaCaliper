@@ -1,0 +1,20 @@
+[Unit]
+Description=Celery Worker Service
+After=network.target
+
+[Service]
+Type=simple
+User=jjerez
+Group=sudo
+WorkingDirectory=/Openfields/colas
+#ExecStart=/home/jjerez/.local/bin/celery -A celery_app worker --loglevel=warning
+#ExecStart=/home/jjerez/.local/bin/celery -A Calyper_Valida_v4_cola worker --loglevel=warning
+ExecStart=/usr/local/bin/python3.9 -m celery -A Calyper_Valida_v4_cola worker --loglevel=warning
+CPUShares=3072
+
+
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+

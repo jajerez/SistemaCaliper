@@ -1,0 +1,124 @@
+name: Deploy Automático Sistema Caliper (Web + Bash + Python Cola/Ejecutor)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'web/**'
+      - 'bash/**'
+      - 'colas/**'
+      - '.github/workflows/deploy-caliper.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxis PHP, Bash y Python antes de desplegar
+        run: |
+          set -euo pipefail
+
+          echo "=== 1. Validando sintaxis PHP (web/) ==="
+          find web -name '*.php' ! -name 'db.example.php' -print0 | xargs -0 -n1 php -l
+
+          echo "=== 2. Normalizando finales de línea LF y validando Bash (bash/) ==="
+          sed -i 's/\r$//' bash/*.sh
+          for f in bash/*.sh; do
+            bash -n "$f"
+            echo "OK bash: $f"
+          done
+
+          echo "=== 3. Normalizando finales de línea LF y validando Python (colas/) ==="
+          sed -i 's/\r$//' colas/*.py
+          python3 -m py_compile colas/enqueue_task_caliper.py colas/Calyper_Valida_v4_cola.py
+          echo "OK python: enqueue_task_caliper.py y Calyper_Valida_v4_cola.py"
+
+      - name: Configurar llave SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Desplegar Sistema Web (web/ -> /var/www/html/SistemaCaliper/)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          # IMPORTANTE: SIN --delete para preservar Capas/ (1.4 GB), Reportes/,
+          # archivos_subida/, archivos_bajar/, vendor/, var_entorno.env y otros sub-sitios.
+          rsync -rlDzvc -i \
+            --exclude='var_entorno.env' \
+            --exclude='auth/db.php' \
+            --exclude='auth/db.example.php' \
+            --exclude='auth/smtp_test.php' \
+            --exclude='.env*' \
+            --chmod=Du=rwx,Dg=rwx,Do=rx,Fu=rw,Fg=rw,Fo=r \
+            -e "ssh -i ~/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15" \
+            web/ "${SSH_USER}@${SSH_HOST}:/var/www/html/SistemaCaliper/"
+
+      - name: Desplegar Scripts Bash (bash/ -> /Openfields/bash/)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          rsync -rlDzvc -i \
+            --exclude='log/' \
+            --chmod=Fu=rwx,Fg=rwx,Fo=rx \
+            -e "ssh -i ~/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15" \
+            bash/ "${SSH_USER}@${SSH_HOST}:/Openfields/bash/"
+
+      - name: Desplegar Python Cola y Ejecutor (colas/ -> /Openfields/colas/)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          rsync -rlDzvc -i \
+            --exclude='__pycache__/' \
+            --chmod=Fu=rwx,Fg=rwx,Fo=rx \
+            -e "ssh -i ~/.ssh/id_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes -o ConnectTimeout=15" \
+            colas/ "${SSH_USER}@${SSH_HOST}:/Openfields/colas/"
+
+      - name: Reiniciar worker Celery limpiamente y verificar salud del sistema
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            "${SSH_USER}@${SSH_HOST}" '
+            set -e
+            echo "=== Recargando worker Celery (systemd Restart=always con User=jjerez) ==="
+            pkill -TERM -f "celery -A Calyper_Valida_v4_cola worker" || true
+            sleep 4
+            echo "=== Estado de servicios ==="
+            systemctl is-active apache2
+            systemctl is-active redis-server
+            systemctl is-active celery
+            systemctl is-active flower
+            echo "=== Verificando web https://ahusa.cl ==="
+            HTTP_CODE=$(curl -sk -o /dev/null -w "%{http_code}" https://ahusa.cl/)
+            echo "HTTP status ahusa.cl: $HTTP_CODE"
+            test "$HTTP_CODE" -eq 200 -o "$HTTP_CODE" -eq 302
+            '
+
+      - name: Limpiar llave SSH temporal
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

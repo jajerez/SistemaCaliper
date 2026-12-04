@@ -1,0 +1,35 @@
+# Secretos y configuraciones de entorno (JAMÁS subir a GitHub)
+.env
+*.env
+web/var_entorno.env
+web/auth/db.php
+web/auth/smtp_test.php
+*.bak
+
+# Dependencias y archivos pesados/runtime (viven solo en el servidor)
+vendor/
+web/vendor/
+web/Capas/
+web/MapaInventarios/
+web/Reportes/
+web/Resultados/
+web/archivos_subida/
+web/archivos_bajar/
+web/CapasUploaded/geo_files/
+bash/log/
+*.log
+*.zip
+*.tar.gz
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
