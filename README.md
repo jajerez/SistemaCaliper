@@ -4,7 +4,7 @@ Plataforma web de validación, procesamiento forestal y generación de reportes 
 
 ---
 
-## Arquitectura del Sistema
+## Arquitectura de Sistema
 
 ```mermaid
 flowchart TD

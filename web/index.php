@@ -1294,7 +1294,7 @@
         <div style="text-align: Left; color: white;">
             <span style="position: absolute; top: 10px; right: 20px; color: white; font-size: 30px; cursor: pointer;"
                 onclick="document.getElementById('modeSelectionPopup').style.display='none'">&times;</span>
-            <h2>Calyper: Procesador de Inventarios Forestales para plantaciones y bosques multi-especie.</h2>
+            <h2>(Calyper): Procesador de Inventarios Forestales para plantaciones y bosques multi-especie.</h2>
             <img src="imagenes/Bosque con logo Openfields.PNG" alt="Descripción de la imagen3"
                 style="max-width: 100%; height: auto;">
             <br>
