@@ -64,71 +64,44 @@ try {
 
         $stmt->bind_param("ssss", $username, $email, $password, $token);
 
-        $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
         $confirmLink  = 'https://ahusa.cl/auth/confirm.php?token=' . urlencode($token);
 
-        $emailContent = '
-        <html>
-        <head>
-            <style>
-                .email-body {
-                    font-family: Arial, sans-serif;
-                    color: #333;
-                }
-                .email-header {
-                    text-align: center;
-                    margin-bottom: 20px;
-                }
-                .email-content {
-                    margin: 20px;
-                }
-                .email-footer {
-                    text-align: center;
-                    margin-top: 20px;
-                    font-size: 12px;
-                    color: #888;
-                }
-                .confirm-btn {
-                    display: inline-block;
-                    padding: 10px 20px;
-                    margin: 20px 0;
-                    font-size: 16px;
-                    color: #fff;
-                    background-color: #508bfc;
-                    border-radius: 5px;
-                    text-decoration: none;
-                }
-            </style>
-        </head>
-        <body>
-            <div class="email-body">
-                <div class="email-header">
-                    <img src="https://ahusa.cl/imagenes/logo-transparente_2.png" alt="AHUSA Logo" width="150">
-                </div>
-                <div class="email-content">
-                    <h1>Bienvenido al sistema AHUSA Caliper</h1>
-                    <p>Estimado ' . $safeUsername . ',</p>
-                    <p>Nos complace darte la bienvenida al sistema AHUSA Caliper, una herramienta diseñada para ayudarte a optimizar al máximo tu bosque.</p>
-                    <p>Por favor, confirma tu correo electrónico para empezar a utilizar nuestra plataforma:</p>
-                    <p><a href="' . $confirmLink . '" class="confirm-btn">Confirmar correo electrónico</a></p>
-                    <p>Si tienes alguna pregunta, no dudes en contactarnos.</p>
-                    <p>¡Gracias por unirte a nosotros!</p>
-                    <p>Saludos,<br>El equipo de AHUSA</p>
-                </div>
-                <div class="email-footer">
-                    <p>© ' . date('Y') . ' AHUSA. Todos los derechos reservados.</p>
-                </div>
-            </div>
-        </body>
-        </html>';
+        $emailContent = renderPlantillaCorreoAHUSA([
+            'preheader'  => 'Activa tu cuenta en Sistema Caliper para comenzar a procesar tus inventarios forestales.',
+            'badge'      => 'Bienvenida',
+            'titulo'     => 'Confirma tu cuenta en Sistema Caliper',
+            'saludo'     => 'Hola, ' . $username . ':',
+            'parrafos'   => [
+                'Te damos la bienvenida a Sistema Caliper de AHUSA / OpenFields. Tu registro fue recibido correctamente y solo falta un paso para activar tu acceso.',
+                'Haz clic en el siguiente botón para confirmar tu dirección de correo electrónico y habilitar tu cuenta:',
+            ],
+            'highlights' => [
+                [
+                    'titulo'  => 'Validación automatizada de inventarios',
+                    'detalle' => 'Detecta inconsistencias de terreno antes de generar tus reportes finales.',
+                ],
+                [
+                    'titulo'  => 'Resultados en Excel y gráficos listos para análisis',
+                    'detalle' => 'Descarga tus informes directamente desde la pestaña de resultados con tu usuario.',
+                ],
+                [
+                    'titulo'  => 'Historial centralizado',
+                    'detalle' => 'Consulta tus procesos anteriores cuando lo necesites desde ahusa.cl.',
+                ],
+            ],
+            'ctaTexto'   => 'Confirmar correo electrónico',
+            'ctaUrl'     => $confirmLink,
+            'notaTitulo' => '¿No creaste esta cuenta?',
+            'notaTexto'  => 'Si no solicitaste este registro, puedes ignorar este mensaje con total tranquilidad: la cuenta permanecerá inactiva.',
+        ]);
 
         if (!$stmt->execute()) {
             throw new Exception('Error al registrar el usuario: ' . $stmt->error);
         }
         $stmt->close();
 
-        // Enviar correo de confirmación vía SMTP (PHPMailer)
-        enviarCorreoSMTP($email, $username, 'Confirma tu correo electrónico', $emailContent);
+        // Enviar correo de confirmación vía mailer central
+        enviarCorreoSMTP($email, $username, 'Confirma tu cuenta en Sistema Caliper — AHUSA', $emailContent);
 
         $conn->commit();
         $inTransaction = false;

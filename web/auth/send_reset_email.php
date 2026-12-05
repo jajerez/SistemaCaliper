@@ -59,63 +59,24 @@ try {
             $insertStmt->close();
 
             // Preparar el contenido del correo electrónico
-            $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
             $reset_link   = "https://ahusa.cl/auth/reset_password.php?token=" . urlencode($token);
-            $emailContent = '
-            <html>
-            <head>
-                <style>
-                    .email-body {
-                        font-family: Arial, sans-serif;
-                        color: #333;
-                    }
-                    .email-header {
-                        text-align: center;
-                        margin-bottom: 20px;
-                    }
-                    .email-content {
-                        margin: 20px;
-                    }
-                    .email-footer {
-                        text-align: center;
-                        margin-top: 20px;
-                        font-size: 12px;
-                        color: #888;
-                    }
-                    .reset-btn {
-                        display: inline-block;
-                        padding: 10px 20px;
-                        margin: 20px 0;
-                        font-size: 16px;
-                        color: #fff;
-                        background-color: #193815;
-                        border-radius: 5px;
-                        text-decoration: none;
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="email-body">
-                    <div class="email-header">
-                        <img src="https://ahusa.cl/imagenes/logo-transparente_2.png" alt="AHUSA Logo" width="150">
-                    </div>
-                    <div class="email-content">
-                        <h1>Restablecimiento de Contraseña</h1>
-                        <p>Estimado ' . $safeUsername . ',</p>
-                        <p>Has solicitado restablecer tu contraseña. Haz clic en el enlace a continuación para crear una nueva contraseña:</p>
-                        <p><a href="' . $reset_link . '" class="reset-btn">Restablecer Contraseña</a></p>
-                        <p>Este enlace expirará en 1 hora.</p>
-                        <p>Si no solicitaste este cambio, puedes ignorar este correo.</p>
-                    </div>
-                    <div class="email-footer">
-                        <p>© ' . date('Y') . ' AHUSA. Todos los derechos reservados.</p>
-                    </div>
-                </div>
-            </body>
-            </html>';
+            $emailContent = renderPlantillaCorreoAHUSA([
+                'preheader'  => 'Usa este enlace seguro para crear una nueva contraseña en Sistema Caliper (expira en 1 hora).',
+                'badge'      => 'Seguridad',
+                'titulo'     => 'Restablece tu contraseña',
+                'saludo'     => 'Hola, ' . $username . ':',
+                'parrafos'   => [
+                    'Recibimos una solicitud para restablecer la contraseña de tu cuenta en Sistema Caliper.',
+                    'Presiona el siguiente botón para definir una nueva contraseña de forma segura:',
+                ],
+                'ctaTexto'   => 'Crear nueva contraseña',
+                'ctaUrl'     => $reset_link,
+                'notaTitulo' => 'Enlace de uso único · Expira en 1 hora',
+                'notaTexto'  => 'Por tu seguridad, este enlace dejará de funcionar automáticamente en 60 minutos o apenas completes el cambio. Si no realizaste esta solicitud, ignora este correo y tu contraseña actual seguirá intacta.',
+            ]);
 
             // Enviar el correo electrónico vía mailer central
-            enviarCorreoSMTP($email, $username, 'Restablecimiento de Contraseña', $emailContent);
+            enviarCorreoSMTP($email, $username, 'Restablece tu contraseña — Sistema Caliper', $emailContent);
 
             $conn->commit();
             $inTransaction = false;
