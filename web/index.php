@@ -16,7 +16,8 @@
 <head>
     <!-- Meta tags -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#004600">
     <title>Calyper - Procesador de Inventarios de Bosques Nativos y Plantaciones</title>
 
     <!-- Favicon -->
@@ -38,7 +39,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles_caliper.css">
+    <link rel="stylesheet" href="styles_caliper.css?v=<?php echo filemtime(__DIR__ . '/styles_caliper.css'); ?>">
 
    <!-- JavaScript Plugins -->
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
@@ -51,7 +52,7 @@
      crossorigin="anonymous"></script>
 
     <!-- Custom Events -->
-    <script src="calyper_eventos.js"></script>
+    <script src="calyper_eventos.js?v=<?php echo filemtime(__DIR__ . '/calyper_eventos.js'); ?>"></script>
 </head>
 
 <body>
@@ -60,21 +61,28 @@
         <div class="col-md-1 caliper-header-spacer">
         </div>
         <div class="col-md-12">
-            <nav class="navbar navbar-expand-md navbar-dark caliper-navbar">
+            <nav class="navbar navbar-expand-md navbar-dark caliper-navbar" aria-label="Menú principal">
                 <!-- Barra de Navegación superior del MENU Calyper -->
                 <img src="imagenes/logo-transparente_2.png" class="float-start caliper-navbar-logo" alt="Logo Calyper"> <!-- Logo del encabezado -->
                 <span id="mobileActiveSectionLabel" class="mobile-section-label">Procesa Inventario</span>
                 <button id="mobileMenuToggle" class="navbar-toggler" type="button"
                     aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Abrir menú de navegación">
-                    <span class="navbar-toggler-icon"></span>
+                    <span class="mobile-hamburger-icon" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                    <span class="mobile-menu-btn-label">Menú</span>
                 </button>
                 <div id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-                <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <div class="collapse navbar-collapse" id="navbarNavDropdown" role="dialog" aria-modal="true" aria-label="Menú de navegación Calyper">
                     <div class="mobile-drawer-header">
                         <div class="mobile-drawer-brand">
                             <span class="mobile-drawer-title">Menú Calyper</span>
                             <?php if (isset($_SESSION['username'])) : ?>
-                                <span class="mobile-drawer-user"><i class="fas fa-user-circle"></i> <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="mobile-drawer-user"><i class="fas fa-user-circle" aria-hidden="true"></i> <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php else : ?>
+                                <span class="mobile-drawer-user mobile-drawer-guest"><i class="fas fa-compass" aria-hidden="true"></i> Modo invitado</span>
                             <?php endif; ?>
                         </div>
                         <button type="button" id="mobileMenuClose" class="mobile-drawer-close" aria-label="Cerrar menú">&times;</button>
@@ -82,7 +90,7 @@
                     <!--Opciones del menú-->
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <a class="nav-link mobile-tab-active" href="#" data-tab="tab1" onclick="openTab('tab1'); return false;"><i class="fas fa-tree mobile-nav-icon" aria-hidden="true"></i>Procesa Inventario</a>
+                            <a class="nav-link mobile-tab-active" href="#" data-tab="tab1" aria-current="page" onclick="openTab('tab1'); return false;"><i class="fas fa-tree mobile-nav-icon" aria-hidden="true"></i>Procesa Inventario</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" data-tab="tab9" onclick="openTab('tab9'); return false;"><i class="fas fa-file-alt mobile-nav-icon" aria-hidden="true"></i>Entrega de Resultados</a>
@@ -124,6 +132,39 @@
                 </div>
                 <!--FIN Opciones del menú-->
             </nav> <!-- FIN Barra de Navegación superior del MENU Calyper -->
+            <!-- Barra superior de acceso rápido deslizable exclusiva para celular (oculta en escritorio) -->
+            <div id="mobileTopTabsWrap" class="mobile-top-tabs-wrap">
+                <nav id="mobileTopTabs" class="mobile-top-tabs" aria-label="Acceso rápido a secciones">
+                    <button type="button" class="mobile-top-tab mobile-tab-active" data-tab="tab1" aria-current="page" onclick="openTab('tab1')">
+                        <i class="fas fa-tree" aria-hidden="true"></i>
+                        <span>Inventario</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab9" onclick="openTab('tab9')">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i>
+                        <span>Resultados</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab2" onclick="openTab('tab2')">
+                        <i class="fas fa-ruler-vertical" aria-hidden="true"></i>
+                        <span>Altura</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab3" onclick="openTab('tab3')">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        <span>Sitio</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab5" onclick="openTab('tab5')">
+                        <i class="fas fa-cut" aria-hidden="true"></i>
+                        <span>Trozado</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab6" onclick="openTab('tab6')">
+                        <i class="fas fa-wave-square" aria-hidden="true"></i>
+                        <span>Ahusamiento</span>
+                    </button>
+                    <button type="button" class="mobile-top-tab" data-tab="tab7" onclick="openTab('tab7')">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        <span>Acerca de</span>
+                    </button>
+                </nav>
+            </div>
         </div>
     </div> <!-- FIN En cabezado del Sistema Caliper 2.0 -->
 
@@ -1288,7 +1329,7 @@
 
     <!-- Scripts Sitio propios -->
     <script src="scripts.js"></script>
-    <script src="funciones_caliper_aut_2.js"></script>
+    <script src="funciones_caliper_aut_2.js?v=<?php echo filemtime(__DIR__ . '/funciones_caliper_aut_2.js'); ?>"></script>
     <script src="indice_sitio.js"></script>
 
     <!-- Scripts java -->
@@ -1449,30 +1490,6 @@ Reportes Reales (zip)</button>
         </div>
     </div> <!-- FIN Segundo Pop-up Modo Aprendiz -->
     <?php endif; ?>
-
-    <!-- Barra de navegación inferior fija exclusiva para celular (oculta en escritorio) -->
-    <nav class="mobile-bottom-nav" aria-label="Navegación rápida móvil">
-        <button type="button" class="mobile-bottom-nav-item mobile-tab-active" data-tab="tab1" onclick="openTab('tab1')">
-            <i class="fas fa-tree" aria-hidden="true"></i>
-            <span>Inventario</span>
-        </button>
-        <button type="button" class="mobile-bottom-nav-item" data-tab="tab9" onclick="openTab('tab9')">
-            <i class="fas fa-file-alt" aria-hidden="true"></i>
-            <span>Resultados</span>
-        </button>
-        <button type="button" class="mobile-bottom-nav-item" data-tab="tab2" onclick="openTab('tab2')">
-            <i class="fas fa-ruler-vertical" aria-hidden="true"></i>
-            <span>Altura</span>
-        </button>
-        <button type="button" class="mobile-bottom-nav-item" data-tab="tab3" onclick="openTab('tab3')">
-            <i class="fas fa-chart-line" aria-hidden="true"></i>
-            <span>Sitio</span>
-        </button>
-        <button type="button" id="mobileBottomMenuBtn" class="mobile-bottom-nav-item" aria-label="Abrir menú completo">
-            <i class="fas fa-bars" aria-hidden="true"></i>
-            <span>Menú</span>
-        </button>
-    </nav>
 
 </body>
 

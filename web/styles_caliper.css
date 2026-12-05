@@ -476,7 +476,8 @@ table.dataTable > tbody > tr.child span.dtr-data {
 .mobile-section-label,
 .mobile-nav-backdrop,
 .mobile-drawer-header,
-.mobile-bottom-nav {
+.mobile-top-tabs-wrap,
+.mobile-menu-btn-label {
     display: none;
 }
 
@@ -491,12 +492,13 @@ table.dataTable > tbody > tr.child span.dtr-data {
     html,
     body {
         max-width: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     body {
         background-color: #f4f7f4;
-        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        padding-top: var(--mobile-header-height, calc(104px + env(safe-area-inset-top, 0px)));
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     }
 
     body.mobile-menu-open {
@@ -504,17 +506,37 @@ table.dataTable > tbody > tr.child span.dtr-data {
         touch-action: none;
     }
 
-    /* ----- 1. Barra superior fija y amigable para celular ----- */
+    /* Mantener spinner y overlay por encima del encabezado fijo móvil */
+    .overlay {
+        z-index: 1070;
+    }
+
+    .loading-spinner {
+        z-index: 1075;
+    }
+
+    /* ----- 1. Encabezado superior fijo (App Bar + Tabs deslizables) ----- */
     .caliper-header-spacer {
         display: none !important;
     }
 
     .caliper-header-row {
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
         z-index: 1035;
         margin: 0 !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+        padding-top: env(safe-area-inset-top, 0px);
+        background: linear-gradient(180deg, #004e00 0%, #003a00 100%);
+        box-shadow: 0 3px 14px rgba(0, 28, 0, 0.28);
+    }
+
+    .caliper-header-row > .col-md-12 {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
     }
 
     .caliper-navbar {
@@ -523,15 +545,17 @@ table.dataTable > tbody > tr.child span.dtr-data {
         align-items: center !important;
         justify-content: space-between !important;
         gap: 8px;
-        padding: 8px 12px !important;
-        min-height: 56px;
+        padding: 6px 12px !important;
+        min-height: 54px;
+        background-color: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .caliper-navbar-logo {
         float: none !important;
-        height: 34px;
+        height: 32px;
         width: auto;
-        max-width: 108px;
+        max-width: 104px;
         object-fit: contain;
         flex-shrink: 0;
     }
@@ -541,36 +565,212 @@ table.dataTable > tbody > tr.child span.dtr-data {
         flex: 1 1 auto;
         min-width: 0;
         color: #ffd700;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 600;
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         background-color: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 215, 0, 0.25);
+        border: 1px solid rgba(255, 215, 0, 0.26);
         border-radius: 999px;
-        padding: 4px 10px;
+        padding: 5px 10px;
     }
 
     .caliper-navbar .navbar-toggler {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
+        gap: 7px;
+        min-width: 44px;
         height: 44px;
-        padding: 0;
+        padding: 0 12px;
         border: 1px solid rgba(255, 255, 255, 0.35);
         border-radius: 10px;
-        background-color: rgba(255, 255, 255, 0.08);
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        flex-shrink: 0;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .caliper-navbar .navbar-toggler:active {
+        transform: scale(0.95);
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .caliper-navbar .navbar-toggler:focus-visible {
+        outline: 2px solid #ffd700;
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .caliper-navbar .navbar-toggler:focus:not(:focus-visible) {
+        box-shadow: none;
+    }
+
+    .mobile-hamburger-icon {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 18px;
+        height: 14px;
         flex-shrink: 0;
     }
 
-    .caliper-navbar .navbar-toggler:focus {
-        box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.55);
+    .mobile-hamburger-icon span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background-color: #ffffff;
+        transform-origin: center;
+        transition: transform 0.24s ease, opacity 0.2s ease;
     }
 
-    /* ----- 2. Menú lateral deslizable (Off-Canvas Drawer) ----- */
+    .caliper-navbar .navbar-toggler.is-open {
+        border-color: rgba(255, 215, 0, 0.65);
+        background-color: rgba(255, 215, 0, 0.16);
+    }
+
+    .caliper-navbar .navbar-toggler.is-open .mobile-hamburger-icon span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+        background-color: #ffd700;
+    }
+
+    .caliper-navbar .navbar-toggler.is-open .mobile-hamburger-icon span:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    .caliper-navbar .navbar-toggler.is-open .mobile-hamburger-icon span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
+        background-color: #ffd700;
+    }
+
+    .mobile-menu-btn-label {
+        display: inline-block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        color: #ffffff;
+        line-height: 1;
+    }
+
+    @media (max-width: 359.98px) {
+        .mobile-menu-btn-label {
+            display: none;
+        }
+
+        .caliper-navbar .navbar-toggler {
+            width: 44px;
+            padding: 0;
+        }
+    }
+
+    /* ----- 2. Barra superior deslizable de secciones (Top Scrollable Tabs) ----- */
+    .mobile-top-tabs-wrap {
+        display: block;
+        position: relative;
+        background-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .mobile-top-tabs-wrap::before,
+    .mobile-top-tabs-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 24px;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .mobile-top-tabs-wrap::before {
+        left: 0;
+        background: linear-gradient(90deg, #003400 0%, rgba(0, 52, 0, 0) 100%);
+    }
+
+    .mobile-top-tabs-wrap::after {
+        right: 0;
+        background: linear-gradient(270deg, #003400 0%, rgba(0, 52, 0, 0) 100%);
+    }
+
+    .mobile-top-tabs-wrap.has-scroll-left::before {
+        opacity: 1;
+    }
+
+    .mobile-top-tabs-wrap.has-scroll-right::after {
+        opacity: 1;
+    }
+
+    .mobile-top-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .mobile-top-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-top-tab {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 13px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .mobile-top-tab i {
+        font-size: 0.84rem;
+        opacity: 0.92;
+    }
+
+    .mobile-top-tab:active {
+        transform: scale(0.96);
+    }
+
+    .mobile-top-tab:focus-visible {
+        outline: 2px solid #ffd700;
+        outline-offset: 2px;
+    }
+
+    .mobile-top-tab.mobile-tab-active {
+        background-color: #ffd700;
+        border-color: #ffd700;
+        color: #002b00;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .mobile-top-tab.mobile-tab-active i {
+        opacity: 1;
+    }
+
+    /* ----- 3. Menú lateral deslizable (Off-Canvas Drawer desde arriba) ----- */
     .mobile-nav-backdrop {
         display: block;
         position: fixed;
@@ -597,15 +797,16 @@ table.dataTable > tbody > tr.child span.dtr-data {
         position: fixed;
         top: 0;
         right: 0;
-        width: min(84vw, 320px);
+        width: min(85vw, 330px);
         height: 100vh;
         height: 100dvh;
-        background: linear-gradient(180deg, #004600 0%, #002b00 100%);
+        background: linear-gradient(180deg, #004600 0%, #002900 100%);
         z-index: 1050;
-        padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)) 0;
+        padding: env(safe-area-inset-top, 0px) 0 calc(24px + env(safe-area-inset-bottom, 0px)) 0;
         overflow-y: auto;
+        overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35);
+        box-shadow: -6px 0 24px rgba(0, 0, 0, 0.38);
         transform: translateX(100%);
         visibility: hidden;
         pointer-events: none;
@@ -624,14 +825,14 @@ table.dataTable > tbody > tr.child span.dtr-data {
         justify-content: space-between;
         padding: 14px 16px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-        background-color: rgba(0, 0, 0, 0.18);
+        background-color: rgba(0, 0, 0, 0.2);
         flex-shrink: 0;
     }
 
     .mobile-drawer-brand {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
         min-width: 0;
     }
 
@@ -651,17 +852,21 @@ table.dataTable > tbody > tr.child span.dtr-data {
         text-overflow: ellipsis;
     }
 
+    .mobile-drawer-user.mobile-drawer-guest {
+        color: rgba(255, 255, 255, 0.78);
+    }
+
     .mobile-drawer-close {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
         border: 1px solid rgba(255, 255, 255, 0.28);
         border-radius: 10px;
         background-color: rgba(255, 255, 255, 0.08);
         color: #ffffff;
-        font-size: 1.6rem;
+        font-size: 1.65rem;
         line-height: 1;
         cursor: pointer;
         flex-shrink: 0;
@@ -669,6 +874,11 @@ table.dataTable > tbody > tr.child span.dtr-data {
 
     .mobile-drawer-close:active {
         background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .mobile-drawer-close:focus-visible {
+        outline: 2px solid #ffd700;
+        outline-offset: 2px;
     }
 
     #navbarNavDropdown .navbar-nav {
@@ -692,6 +902,11 @@ table.dataTable > tbody > tr.child span.dtr-data {
         font-weight: 500;
         color: rgba(255, 255, 255, 0.92) !important;
         transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    #navbarNavDropdown .nav-link:focus-visible {
+        outline: 2px solid #ffd700;
+        outline-offset: -2px;
     }
 
     #navbarNavDropdown .nav-link.mobile-tab-active {
@@ -773,69 +988,17 @@ table.dataTable > tbody > tr.child span.dtr-data {
         color: #ffd700 !important;
     }
 
-    /* ----- 3. Barra inferior rápida fija (Thumb-Zone Navigation) ----- */
-    .mobile-bottom-nav {
-        display: flex;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1030;
-        background-color: #ffffff;
-        border-top: 1px solid #d5e2d5;
-        box-shadow: 0 -2px 12px rgba(0, 40, 0, 0.1);
-        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-        justify-content: space-around;
-        align-items: stretch;
+    @media (prefers-reduced-motion: reduce) {
+        #navbarNavDropdown.navbar-collapse,
+        .mobile-nav-backdrop,
+        .mobile-top-tab,
+        .mobile-hamburger-icon span,
+        .caliper-navbar .navbar-toggler {
+            transition: none !important;
+        }
     }
 
-    .mobile-bottom-nav-item {
-        flex: 1 1 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        min-height: 52px;
-        padding: 4px 2px;
-        border: none;
-        border-radius: 10px;
-        background: transparent;
-        color: #4b5d4b;
-        font-size: 0.7rem;
-        font-weight: 600;
-        line-height: 1.1;
-        cursor: pointer;
-        position: relative;
-        -webkit-tap-highlight-color: transparent;
-        transition: color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .mobile-bottom-nav-item i {
-        font-size: 1.12rem;
-    }
-
-    .mobile-bottom-nav-item.mobile-tab-active {
-        color: #004600;
-        background-color: #e9f5ea;
-    }
-
-    .mobile-bottom-nav-item.mobile-tab-active::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 22%;
-        right: 22%;
-        height: 3px;
-        border-radius: 0 0 3px 3px;
-        background-color: #004600;
-    }
-
-    .mobile-bottom-nav-item:active {
-        background-color: #dcecdc;
-    }
-
-    /* ----- 4. Footer no tapa el contenido ni la barra inferior ----- */
+    /* ----- 4. Footer estático y limpio al final del contenido ----- */
     .footer-custom {
         position: static !important;
         height: auto !important;

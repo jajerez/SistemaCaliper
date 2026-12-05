@@ -43,15 +43,18 @@ function initLogoOpenfields() {
     }
 }
 
-// Navegación responsiva exclusiva para celular (<= 767.98px)
+// Navegación superior responsiva exclusiva para celular (<= 767.98px)
 function initMobileNavigation() {
     const mobileQuery = window.matchMedia('(max-width: 767.98px)');
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const headerRow = document.querySelector('.caliper-header-row');
     const toggleBtn = document.getElementById('mobileMenuToggle');
-    const bottomMenuBtn = document.getElementById('mobileBottomMenuBtn');
     const closeBtn = document.getElementById('mobileMenuClose');
     const drawer = document.getElementById('navbarNavDropdown');
     const backdrop = document.getElementById('mobileNavBackdrop');
     const activeLabel = document.getElementById('mobileActiveSectionLabel');
+    const topTabsWrap = document.getElementById('mobileTopTabsWrap');
+    const topTabs = document.getElementById('mobileTopTabs');
 
     if (!drawer) {
         return;
@@ -67,6 +70,43 @@ function initMobileNavigation() {
         tab7: 'Acerca de Calyper'
     };
 
+    // Ajusta dinámicamente el espaciado superior del body al alto real del encabezado fijo móvil
+    function syncMobileHeaderOffset() {
+        if (mobileQuery.matches && headerRow) {
+            const height = Math.ceil(headerRow.getBoundingClientRect().height);
+            if (height > 0) {
+                document.documentElement.style.setProperty('--mobile-header-height', height + 'px');
+            }
+        } else {
+            document.documentElement.style.removeProperty('--mobile-header-height');
+        }
+    }
+
+    // Actualiza indicadores visuales de desplazamiento horizontal en la barra superior de pestañas
+    function updateTopTabsScrollCues() {
+        if (!topTabs || !topTabsWrap || !mobileQuery.matches) {
+            return;
+        }
+        const maxScroll = topTabs.scrollWidth - topTabs.clientWidth;
+        topTabsWrap.classList.toggle('has-scroll-left', topTabs.scrollLeft > 4);
+        topTabsWrap.classList.toggle('has-scroll-right', maxScroll > 4 && topTabs.scrollLeft < maxScroll - 4);
+    }
+
+    // Centra suavemente la pestaña activa en la barra superior sin desplazar verticalmente la página
+    function centerActiveTopTab(activeTabEl) {
+        if (!topTabs || !activeTabEl || !mobileQuery.matches) {
+            return;
+        }
+        const targetLeft = activeTabEl.offsetLeft - (topTabs.clientWidth - activeTabEl.offsetWidth) / 2;
+        const maxScroll = Math.max(0, topTabs.scrollWidth - topTabs.clientWidth);
+        const clampedLeft = Math.max(0, Math.min(targetLeft, maxScroll));
+        topTabs.scrollTo({
+            left: clampedLeft,
+            behavior: reducedMotionQuery.matches ? 'auto' : 'smooth'
+        });
+        window.setTimeout(updateTopTabsScrollCues, 260);
+    }
+
     function openDrawer() {
         if (!mobileQuery.matches) {
             return;
@@ -78,11 +118,17 @@ function initMobileNavigation() {
         }
         document.body.classList.add('mobile-menu-open');
         if (toggleBtn) {
+            toggleBtn.classList.add('is-open');
             toggleBtn.setAttribute('aria-expanded', 'true');
+            toggleBtn.setAttribute('aria-label', 'Cerrar menú de navegación');
+        }
+        if (closeBtn) {
+            closeBtn.focus({ preventScroll: true });
         }
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus) {
+        const wasOpen = drawer.classList.contains('mobile-drawer-open');
         drawer.classList.remove('mobile-drawer-open');
         if (backdrop) {
             backdrop.classList.remove('is-visible');
@@ -90,13 +136,18 @@ function initMobileNavigation() {
         }
         document.body.classList.remove('mobile-menu-open');
         if (toggleBtn) {
+            toggleBtn.classList.remove('is-open');
             toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.setAttribute('aria-label', 'Abrir menú de navegación');
+            if (wasOpen && restoreFocus) {
+                toggleBtn.focus({ preventScroll: true });
+            }
         }
     }
 
     function toggleDrawer() {
         if (drawer.classList.contains('mobile-drawer-open')) {
-            closeDrawer();
+            closeDrawer(true);
         } else {
             openDrawer();
         }
@@ -112,40 +163,76 @@ function initMobileNavigation() {
         });
     }
 
-    if (bottomMenuBtn) {
-        bottomMenuBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            toggleDrawer();
-        });
-    }
-
     if (closeBtn) {
         closeBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            closeDrawer();
+            closeDrawer(true);
         });
     }
 
     if (backdrop) {
-        backdrop.addEventListener('click', closeDrawer);
+        backdrop.addEventListener('click', function() {
+            closeDrawer(false);
+        });
     }
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && drawer.classList.contains('mobile-drawer-open')) {
-            closeDrawer();
+            closeDrawer(true);
         }
+    });
+
+    // Gesto táctil: deslizar hacia la derecha para cerrar el cajón de navegación
+    let touchStartX = 0;
+    let touchStartY = 0;
+    drawer.addEventListener('touchstart', function(e) {
+        if (!drawer.classList.contains('mobile-drawer-open') || !e.touches.length) {
+            return;
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    drawer.addEventListener('touchend', function(e) {
+        if (!drawer.classList.contains('mobile-drawer-open') || !e.changedTouches.length) {
+            return;
+        }
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        if (deltaX > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+            closeDrawer(false);
+        }
+    }, { passive: true });
+
+    if (topTabs) {
+        topTabs.addEventListener('scroll', updateTopTabsScrollCues, { passive: true });
+    }
+
+    // Recalcular altura del encabezado fijo e indicadores de scroll al cambiar tamaño u orientación
+    window.addEventListener('resize', function() {
+        syncMobileHeaderOffset();
+        updateTopTabsScrollCues();
+    });
+    window.addEventListener('load', function() {
+        syncMobileHeaderOffset();
+        updateTopTabsScrollCues();
     });
 
     // Si el usuario rota o agranda la pantalla a escritorio, limpiar estado del cajón
     if (typeof mobileQuery.addEventListener === 'function') {
         mobileQuery.addEventListener('change', function(e) {
             if (!e.matches) {
-                closeDrawer();
+                closeDrawer(false);
             }
+            syncMobileHeaderOffset();
+            updateTopTabsScrollCues();
         });
     }
 
-    // Sincroniza pestaña activa en barra superior, cajón lateral y barra inferior
+    syncMobileHeaderOffset();
+    updateTopTabsScrollCues();
+
+    // Sincroniza pestaña activa en barra superior, pestañas deslizables y cajón lateral
     window.syncMobileNavForTab = function(tabId) {
         if (activeLabel && tabTitles[tabId]) {
             activeLabel.textContent = tabTitles[tabId];
@@ -153,26 +240,39 @@ function initMobileNavigation() {
 
         const drawerLinks = drawer.querySelectorAll('.nav-link[data-tab]');
         drawerLinks.forEach(function(link) {
-            link.classList.toggle('mobile-tab-active', link.getAttribute('data-tab') === tabId);
-        });
-
-        const bottomItems = document.querySelectorAll('.mobile-bottom-nav-item[data-tab]');
-        let matchedBottom = false;
-        bottomItems.forEach(function(item) {
-            const isMatch = item.getAttribute('data-tab') === tabId;
-            item.classList.toggle('mobile-tab-active', isMatch);
+            const isMatch = link.getAttribute('data-tab') === tabId;
+            link.classList.toggle('mobile-tab-active', isMatch);
             if (isMatch) {
-                matchedBottom = true;
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
             }
         });
 
-        if (bottomMenuBtn) {
-            bottomMenuBtn.classList.toggle('mobile-tab-active', !matchedBottom);
+        let activeTopTabEl = null;
+        if (topTabs) {
+            const topTabButtons = topTabs.querySelectorAll('.mobile-top-tab[data-tab]');
+            topTabButtons.forEach(function(btn) {
+                const isMatch = btn.getAttribute('data-tab') === tabId;
+                btn.classList.toggle('mobile-tab-active', isMatch);
+                if (isMatch) {
+                    btn.setAttribute('aria-current', 'page');
+                    activeTopTabEl = btn;
+                } else {
+                    btn.removeAttribute('aria-current');
+                }
+            });
         }
 
         if (mobileQuery.matches) {
-            closeDrawer();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeDrawer(false);
+            if (activeTopTabEl) {
+                centerActiveTopTab(activeTopTabEl);
+            }
+            window.scrollTo({
+                top: 0,
+                behavior: reducedMotionQuery.matches ? 'auto' : 'smooth'
+            });
         }
     };
 }
