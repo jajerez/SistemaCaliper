@@ -42,19 +42,89 @@ function envCorreo(string $key, string $default = ''): string
 }
 
 /**
- * Envía un correo HTML usando PHPMailer por SMTP (sin depender de APIs externas).
+ * Envía un correo HTML según MAIL_DRIVER en var_entorno.env:
+ *   - apps_script : puente HTTPS (puerto 443) propio en Google Apps Script
+ *   - smtp        : PHPMailer directo por SMTP (requiere salida 465/587 abierta)
  *
- * Variables requeridas en var_entorno.env:
- *   SMTP_HOST, SMTP_PORT (587|465|25), SMTP_ENCRYPTION (tls|ssl|none),
- *   SMTP_AUTH (true|false), SMTP_USER, SMTP_PASS,
- *   SMTP_FROM_EMAIL, SMTP_FROM_NAME
- *
- * @throws Exception Si falta configuración SMTP o falla el envío.
+ * @throws Exception Si falta configuración o falla el envío.
  */
 function enviarCorreoSMTP(string $toEmail, string $toName, string $subject, string $htmlBody): void
 {
     cargarEntornoCorreo();
 
+    $driver = strtolower(envCorreo('MAIL_DRIVER', 'apps_script'));
+
+    if ($driver === 'apps_script' || $driver === 'https') {
+        enviarCorreoAppsScript($toEmail, $toName, $subject, $htmlBody);
+        return;
+    }
+
+    enviarCorreoViaPHPMailer($toEmail, $toName, $subject, $htmlBody);
+}
+
+/**
+ * Envío por HTTPS (puerto 443) usando un Web App propio de Google Apps Script.
+ */
+function enviarCorreoAppsScript(string $toEmail, string $toName, string $subject, string $htmlBody): void
+{
+    $url      = envCorreo('APPS_SCRIPT_URL');
+    $token    = envCorreo('APPS_SCRIPT_TOKEN');
+    $fromName = envCorreo('SMTP_FROM_NAME', 'Acount AHUSA');
+    $replyTo  = envCorreo('SMTP_FROM_EMAIL', 'acount@ahusa.cl');
+
+    if ($url === '' || $token === '') {
+        throw new Exception('Falta configurar APPS_SCRIPT_URL o APPS_SCRIPT_TOKEN en var_entorno.env.');
+    }
+
+    $payload = json_encode([
+        'token'    => $token,
+        'to'       => $toEmail,
+        'toName'   => $toName,
+        'subject'  => $subject,
+        'htmlBody' => $htmlBody,
+        'fromName' => $fromName,
+        'replyTo'  => $replyTo,
+    ], JSON_UNESCAPED_UNICODE);
+
+    if ($payload === false) {
+        throw new Exception('Error al codificar el correo en JSON.');
+    }
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json; charset=utf-8'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS      => 5,
+        CURLOPT_TIMEOUT        => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+    ]);
+
+    $body     = curl_exec($ch);
+    $curlErr  = curl_error($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($body === false) {
+        throw new Exception('Error de conexión HTTPS con Apps Script: ' . $curlErr);
+    }
+
+    $data = json_decode($body, true);
+    if ($httpCode < 200 || $httpCode >= 300 || !is_array($data) || empty($data['ok'])) {
+        $detalle = is_array($data) && isset($data['error'])
+            ? $data['error']
+            : ('HTTP ' . $httpCode . ' - ' . substr(strip_tags($body), 0, 200));
+        throw new Exception('No se pudo enviar el correo por Apps Script: ' . $detalle);
+    }
+}
+
+/**
+ * Envío directo por SMTP usando PHPMailer.
+ */
+function enviarCorreoViaPHPMailer(string $toEmail, string $toName, string $subject, string $htmlBody): void
+{
     $host       = envCorreo('SMTP_HOST');
     $port       = (int) envCorreo('SMTP_PORT', '587');
     $encryption = strtolower(envCorreo('SMTP_ENCRYPTION', $port === 465 ? 'ssl' : 'tls'));
@@ -106,6 +176,7 @@ function enviarCorreoSMTP(string $toEmail, string $toName, string $subject, stri
 
         $mail->send();
     } catch (PHPMailerException $e) {
-        throw new Exception('No se pudo enviar el correo SMTP: ' . $mail->ErrorInfo);
+        $detalle = $mail->ErrorInfo !== '' ? $mail->ErrorInfo : $e->getMessage();
+        throw new Exception('No se pudo enviar el correo SMTP: ' . $detalle);
     }
 }
