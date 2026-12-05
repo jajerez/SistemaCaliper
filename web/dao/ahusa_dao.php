@@ -5,16 +5,22 @@
 // *************************************************************************************************** 
 
 require_once '../auth/db.php';
+require_once '../auth/security.php';
+
+header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
-    $fecha = $_POST['fecha'] ?? date('Y-m-d');
-    
-    // Obtener la IP del visitante
-    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
+    $fechaRaw = trim((string) ($_POST['fecha'] ?? ''));
+    $fecha = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaRaw) ? $fechaRaw : date('Y-m-d');
+
+    // Obtener la IP real de conexión (sin confiar en X-Forwarded-For falsificable)
+    $ip = obtenerIpCliente();
 
     if ($conn->connect_error) {
-        die("Error en la conexión con la base de datos: " . $conn->connect_error);
+        http_response_code(500);
+        echo json_encode(['error' => 'Error interno de conexión']);
+        exit;
     }
 
     // Función helper modificada para evitar IPs duplicadas
@@ -39,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 WHEN ip_visitante IS NULL OR ip_visitante = '' THEN ?
                                 ELSE CONCAT(ip_visitante, ',', ?)
                             END
-                        WHERE fecha = ? AND tipo_visita = ?";
+                        WHERE fecha = ? AND tipo_visita = ? AND aplicacion = ?";
                 $stmt = $conn->prepare($sql);
                 $stmt->bind_param("sssss", $ip, $ip, $fecha, $tipo_contador, $aplicacion);
             } else {

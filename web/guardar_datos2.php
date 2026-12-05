@@ -1,54 +1,85 @@
 <?php
 require 'vendor/autoload.php';
+require_once __DIR__ . '/auth/security.php';
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'proceso' => 0, 'message' => 'Método no permitido.']);
+    exit;
+}
+
+try {
+    verificarRateLimit('guardar_datos', 10, 900);
+} catch (Exception $e) {
+    http_response_code(429);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'warning', 'proceso' => 0, 'message' => $e->getMessage()]);
+    exit;
+}
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__, 'var_entorno.env');
 $dotenv->load();
 
 $destinationPath = $_ENV['DESTINATION_PATH'];
-$destinationPathVol= $_ENV['DESTINATION_PATH_VOL'];
-//$rutaFinalArchivoPaso = $_ENV['DESTINATION_NAME'];
+$destinationPathVol = $_ENV['DESTINATION_PATH_VOL'];
 $rutaBaseArchivo = $_ENV['DESTINATION_NAME'];
 
+$extensionesPermitidas = ['xlsx', 'xls', 'csv'];
+$limiteTamano = 2 * 1024 * 1024; // 2 MB en bytes
+
 ob_start(); // Inicia el buffering de la salida
-// Asegúrate de que el archivo se ha cargado correctamente
 
-if ($_FILES['archivoparcelas']['error'] === UPLOAD_ERR_OK) {
-    // Verificar el tamaño del archivo
-    $archivoTamano = $_FILES['archivoparcelas']['size'];
-    $limiteTamano = 0.5 * 1024 * 1024; // 2 MB en bytes
+// Validar archivo de parcelas
+if (isset($_FILES['archivoparcelas']) && $_FILES['archivoparcelas']['error'] === UPLOAD_ERR_OK) {
+    $archivoTamano = (int) $_FILES['archivoparcelas']['size'];
+    $extParcelas = strtolower((string) pathinfo((string) $_FILES['archivoparcelas']['name'], PATHINFO_EXTENSION));
 
-    if ($archivoTamano > $limiteTamano) {
-        
-       
-        $responseFinal = [
+    if (!in_array($extParcelas, $extensionesPermitidas, true)) {
+        ob_clean();
+        header('Content-Type: application/json');
+        echo json_encode([
             'status' => 'warning',
-            'proceso'=> 0,
-            'message' => 'Alerta. El archivo es mas grande que el limite permitido 2 MB. Por favor, intente con un archivo más pequeño.',
-            'fileLocation' => '/ruta/del/archivo/archivo_Validar.xlsx'
-        ];
-        echo json_encode($responseFinal);
+            'proceso' => 0,
+            'message' => 'Formato no permitido para la planilla de inventario. Solo se aceptan archivos .xlsx, .xls o .csv.'
+        ]);
         exit;
     }
 
-    // Cargar el archivo Excel
+    if ($archivoTamano > $limiteTamano) {
+        ob_clean();
+        header('Content-Type: application/json');
+        echo json_encode([
+            'status' => 'warning',
+            'proceso' => 0,
+            'message' => 'Alerta. El archivo es mas grande que el limite permitido (2 MB). Por favor, intente con un archivo más pequeño.'
+        ]);
+        exit;
+    }
+
     $archivoTmpPath = $_FILES['archivoparcelas']['tmp_name'];
     $spreadsheet = IOFactory::load($archivoTmpPath);
 } else {
-    // Si no se carga un archivo, crea un nuevo documento Excel
     $spreadsheet = new Spreadsheet();
 }
 
-// Asegúrate de que el archivo se ha cargado correctamente
-if ($_FILES['archivoparcelas']['error'] === UPLOAD_ERR_OK) {
-    // Cargar el archivo Excel
-    $archivoTmpPath = $_FILES['archivoparcelas']['tmp_name'];
-    $spreadsheet = IOFactory::load($archivoTmpPath);
-} else {
-    // Si no se carga un archivo, crea un nuevo documento Excel
-    $spreadsheet = new Spreadsheet();
+// Validar archivo de funciones de volumen si fue subido
+if (isset($_FILES['archivovolumen']) && $_FILES['archivovolumen']['error'] === UPLOAD_ERR_OK) {
+    $tamVol = (int) $_FILES['archivovolumen']['size'];
+    $extVol = strtolower((string) pathinfo((string) $_FILES['archivovolumen']['name'], PATHINFO_EXTENSION));
+    if (!in_array($extVol, $extensionesPermitidas, true) || $tamVol > $limiteTamano) {
+        ob_clean();
+        header('Content-Type: application/json');
+        echo json_encode([
+            'status' => 'warning',
+            'proceso' => 0,
+            'message' => 'La planilla de volumen debe ser .xlsx/.xls/.csv y pesar máximo 2 MB.'
+        ]);
+        exit;
+    }
 }
 
 // Crear y nombrar las hojas según lo requerido
@@ -244,82 +275,71 @@ if ($sheetEsquemaTroza !== null) {
 
 }
 
-$numero_proceso = isset($_POST['numero_proceso']) ? $_POST['numero_proceso'] : '';
+$numero_proceso_raw = trim((string) ($_POST['numero_proceso'] ?? ''));
+// Sanitizar numero_proceso para impedir path traversal e inyección de comandos
+$numero_proceso = preg_replace('/[^a-zA-Z0-9._-]/', '', $numero_proceso_raw);
+if ($numero_proceso === '' || $numero_proceso === '.' || $numero_proceso === '..') {
+    $numero_proceso = date('YmdHis');
+}
+$numero_proceso = substr($numero_proceso, 0, 64);
 
 // Guardar el archivo modificado
 $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
 
-$archivo = $_FILES['archivoparcelas'];
-$archivoVolumen = $_FILES['archivovolumen'];
+$archivo = $_FILES['archivoparcelas'] ?? ['name' => 'inventario.xlsx'];
+$archivoVolumen = $_FILES['archivovolumen'] ?? ['name' => 'volumen.xlsx', 'tmp_name' => ''];
 
-// Obtener el nombre del archivo original
+// Sanitizar nombres originales (basename + solo caracteres seguros)
+$baseParcelas = preg_replace('/[^a-zA-Z0-9._-]/', '_', (string) pathinfo(basename((string) $archivo['name']), PATHINFO_FILENAME));
+$baseVolumen  = preg_replace('/[^a-zA-Z0-9._-]/', '_', (string) pathinfo(basename((string) $archivoVolumen['name']), PATHINFO_FILENAME));
+if ($baseParcelas === '') {
+    $baseParcelas = 'inventario';
+}
+if ($baseVolumen === '') {
+    $baseVolumen = 'volumen';
+}
+
 $horaMinutoSegundo = date('His'); // Ejemplo: 192305 (19:23:05)
-$nombreArchivoSalida = pathinfo($archivo['name'], PATHINFO_FILENAME) . "_" . $numero_proceso ."_".$horaMinutoSegundo. '.xlsx';
-$nombreArchivoVolumen = pathinfo($archivoVolumen['name'], PATHINFO_FILENAME) . "_" . $numero_proceso ."_".$horaMinutoSegundo. '.xlsx';
+$nombreArchivoSalida  = substr($baseParcelas, 0, 80) . '_' . $numero_proceso . '_' . $horaMinutoSegundo . '.xlsx';
+$nombreArchivoVolumen = substr($baseVolumen, 0, 80) . '_' . $numero_proceso . '_' . $horaMinutoSegundo . '.xlsx';
 
 // El archivo se guardará con el nuevo nombre
 $writer->save($nombreArchivoSalida);
 
-echo "Archivo procesado y guardado como " . $nombreArchivoSalida."<br>";
+$destinationPathArchivo = $destinationPath . $nombreArchivoSalida;
+$destinationPathArchivoVolu = $destinationPathVol . $nombreArchivoVolumen;
 
-
-// Ruta destino donde deseas mover el archivo
-#$destinationPath = '/home/jjerez/Openfields/caliper_valida/arc_validacion/archivo_Validar.xlsx';
-//$destinationPath = '/Openfields/CALYPER_Valida/Parcelas_Inventario/archivo_Validar.xlsx';
-
-$destinationPathArchivo=$destinationPath.$nombreArchivoSalida;
-$destinationPathArchivoVolu=$destinationPathVol.$nombreArchivoVolumen;
-
-// Mover el archivo
-
-if (rename($nombreArchivoSalida, $destinationPathArchivo)) {
-    echo "File successfully moved to $destinationPathArchivo<br>";
-} else {
-    echo "Failed to move the file to $destinationPathArchivo<br>";
+if (!rename($nombreArchivoSalida, $destinationPathArchivo)) {
+    error_log("Caliper: error moviendo archivo salida a $destinationPathArchivo");
 }
 
-$rutaTemporalVolumen = $_FILES['archivovolumen']['tmp_name'];
-
-if (move_uploaded_file($rutaTemporalVolumen, $destinationPathArchivoVolu)) {
-    echo "Archivo subido exitosamente a: $rutaDestino";
-} else {
-    echo "Error al mover el archivo al directorio destino.";
+$rutaTemporalVolumen = $archivoVolumen['tmp_name'] ?? '';
+if ($rutaTemporalVolumen !== '' && is_uploaded_file($rutaTemporalVolumen)) {
+    if (!move_uploaded_file($rutaTemporalVolumen, $destinationPathArchivoVolu)) {
+        error_log("Caliper: error moviendo archivo volumen a $destinationPathArchivoVolu");
+    }
 }
 
-// La ruta donde temporalmente se guardará el archivo de texto
-//$rutaTemporalArchivoPaso = "zz_paso.txt"; // Esta es una ruta temporal en el mismo directorio que el script
-
-
-$rutaTemporalArchivoPaso = "zz_paso_" . $numero_proceso ."_".$horaMinutoSegundo. ".txt"; // El número de proceso se agrega antes de la extensión
-
-
-// La ruta final donde se moverá el archivo de texto zz_paso.txt
-
-
-
+$rutaTemporalArchivoPaso = 'zz_paso_' . $numero_proceso . '_' . $horaMinutoSegundo . '.txt';
 $resultado = file_put_contents($rutaTemporalArchivoPaso, $nombreArchivoSalida);
-
 if ($resultado === false) {
-    echo "Hubo un error al escribir en el archivo zz_paso.txt<br>";
-    exit; // Terminar el script si hubo un error
+    ob_clean();
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'error', 'proceso' => 0, 'message' => 'Error interno al preparar el proceso.']);
+    exit;
 }
+
 $nombreArchivoSinExtension = pathinfo($rutaBaseArchivo, PATHINFO_FILENAME); // zz_paso
-
-// Concatenar el número de proceso y la extensión .txt
-$rutaFinalArchivoPaso = dirname($rutaBaseArchivo) . '/' . $nombreArchivoSinExtension . '_' . $numero_proceso."_".$horaMinutoSegundo. '.txt';
-
-
-if (!rename($rutaTemporalArchivoPaso, $rutaFinalArchivoPaso)) {
-    echo "Hubo un error al mover el archivo zz_paso.txt a la ubicación final<br>";
-} else {
-    echo "El archivo zz_paso.txt se movió correctamente a la ubicación final<br>";
-}
+$rutaFinalArchivoPaso = dirname($rutaBaseArchivo) . '/' . $nombreArchivoSinExtension . '_' . $numero_proceso . '_' . $horaMinutoSegundo . '.txt';
+rename($rutaTemporalArchivoPaso, $rutaFinalArchivoPaso);
 
 ob_clean();
 
-
-
-$command = escapeshellcmd("bash /Openfields/bash/ejecuta_validador_jaime.sh '$numero_proceso' '$horaMinutoSegundo' '$nombreArchivoVolumen'");
+// Escapar cada argumento individualmente con escapeshellarg() (previene inyección de comandos)
+$command = '/usr/bin/env bash /Openfields/bash/ejecuta_validador_jaime.sh '
+    . escapeshellarg($numero_proceso) . ' '
+    . escapeshellarg($horaMinutoSegundo) . ' '
+    . escapeshellarg($nombreArchivoVolumen);
 
 $output = shell_exec($command);
                 

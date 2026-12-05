@@ -1,7 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+iniciarSesionSegura();
 if (isset($_SESSION['username'])) {
-    header("Location: welcome.php");
+    header("Location: ../index.php");
     exit();
 }
 ?>
@@ -43,6 +44,23 @@ if (isset($_SESSION['username'])) {
                 <div data-mdb-input-init class="form-outline mb-4">
                     <input type="password" id="typePasswordX-2" name="password" class="form-control form-control-lg" required />
                     <label class="form-label" for="typePasswordX-2">Contraseña</label>
+                </div>
+
+                <!-- Campo honeypot anti-bots -->
+                <div style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" value="" />
+                </div>
+
+                <!-- CAPTCHA gratuito propio -->
+                <div class="mb-4 text-start">
+                    <label class="form-label d-block" for="captchaInput">Código de verificación</label>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <img id="captchaImg" src="captcha.php" alt="CAPTCHA" style="border:1px solid #ced4da;border-radius:6px;height:54px;">
+                        <button type="button" id="reloadCaptcha" class="btn btn-outline-secondary btn-sm" title="Generar nuevo código">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <input type="text" id="captchaInput" name="captcha" class="form-control form-control-lg" placeholder="Escribe los 5 caracteres" maxlength="10" autocomplete="off" required />
                 </div>
 
                 <button data-mdb-button-init data-mdb-ripple-init class="btn btn-success btn-lg btn-block" type="submit">Login</button>
@@ -88,13 +106,23 @@ if (isset($_SESSION['username'])) {
                 });
             } else {
                 swal("Alert", data.message, "error");
+                recargarCaptcha();
             }
         })
         .catch(error => {
             console.error('Error:', error);
             swal("Error", "There was an error processing your request.", "error");
+            recargarCaptcha();
         });
     });
+
+    function recargarCaptcha() {
+        var img = document.getElementById('captchaImg');
+        var inp = document.getElementById('captchaInput');
+        if (img) img.src = 'captcha.php?t=' + Date.now();
+        if (inp) inp.value = '';
+    }
+    document.getElementById('reloadCaptcha').addEventListener('click', recargarCaptcha);
 </script>
 
 </body>

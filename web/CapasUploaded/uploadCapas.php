@@ -14,6 +14,8 @@
 // Establecer el tipo de contenido de la respuesta como JSON
 header('Content-Type: application/json');
 
+require_once __DIR__ . '/../auth/security.php';
+
 /**
  * Clase para manejar la subida y validación de archivos GeoJSON
  * 
@@ -58,6 +60,18 @@ class GeoFileHandler {
         $this->date = date('Y-m-d');
         
         // Crear estructura de carpetas por fecha (ej: geo_files/2024-01-15/)
+        $baseGeoDir = __DIR__ . '/geo_files/';
+        if (!file_exists($baseGeoDir)) {
+            mkdir($baseGeoDir, 0755, true);
+        }
+        $htaccessPath = $baseGeoDir . '.htaccess';
+        if (!file_exists($htaccessPath)) {
+            @file_put_contents(
+                $htaccessPath,
+                "<FilesMatch \"\\.(php|phtml|phar|cgi|pl|sh)$\">\n    Require all denied\n</FilesMatch>\nOptions -Indexes\n"
+            );
+        }
+
         $this->uploadDir .= $this->date . '/';
         if (!file_exists($this->uploadDir)) {
             mkdir($this->uploadDir, 0755, true);
@@ -79,9 +93,15 @@ class GeoFileHandler {
      */
     public function handleUpload() {
         try {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                throw new Exception('Método no permitido');
+            }
+
+            verificarRateLimit('upload_capas', 15, 900);
+
             // Verificar si se recibió un archivo en la petición POST
-            if (!isset($_FILES['file'])) {
-                throw new Exception('No se recibió ningún archivo');
+            if (!isset($_FILES['file']) || ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new Exception('No se recibió ningún archivo válido');
             }
 
             $file = $_FILES['file'];
@@ -165,9 +185,16 @@ class GeoFileHandler {
      * @throws Exception Si no se puede guardar el archivo en el sistema de archivos
      */
     private function saveFile($file) {
-        // Generar nombre único usando uniqid() y el nombre original del archivo
-        // Formato: geo_[id_unico]_[nombre_original]
-        $uniqueName = uniqid('geo_') . '_' . $file['name'];
+        // Sanitizar el nombre original y forzar extensión segura .geojson (evita RCE y path traversal)
+        $baseOriginal = pathinfo(basename((string) ($file['name'] ?? 'capa')), PATHINFO_FILENAME);
+        $safeBase = preg_replace('/[^a-zA-Z0-9_-]/', '_', $baseOriginal);
+        $safeBase = trim($safeBase, '_');
+        if ($safeBase === '') {
+            $safeBase = 'capa';
+        }
+        $safeBase = substr($safeBase, 0, 80);
+
+        $uniqueName = uniqid('geo_', true) . '_' . $safeBase . '.geojson';
         $targetPath = $this->uploadDir . $uniqueName;
 
         // Leer el contenido del archivo temporal

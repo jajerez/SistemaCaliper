@@ -33,16 +33,16 @@
             <h3 class="mb-5">Restablecer Contraseña</h3>
 
             <form id="updatePasswordForm" method="POST">
-                <input type="hidden" name="token" value="<?php echo htmlspecialchars($_GET['token']); ?>">
+                <input type="hidden" name="token" value="<?php echo htmlspecialchars($_GET['token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
                 <div data-mdb-input-init class="form-outline mb-4 position-relative">
-                    <input type="password" id="newPassword" name="new_password" class="form-control form-control-lg" required />
-                    <label class="form-label" for="newPassword">Nueva Contraseña</label>
+                    <input type="password" id="newPassword" name="new_password" class="form-control form-control-lg" minlength="8" required />
+                    <label class="form-label" for="newPassword">Nueva Contraseña (mín. 8 caracteres)</label>
                     <span toggle="#newPassword" class="fa fa-fw fa-eye toggle-password"></span>
                 </div>
 
                 <div data-mdb-input-init class="form-outline mb-4 position-relative">
-                    <input type="password" id="confirmPassword" name="confirm_password" class="form-control form-control-lg" required />
+                    <input type="password" id="confirmPassword" name="confirm_password" class="form-control form-control-lg" minlength="8" required />
                     <label class="form-label" for="confirmPassword">Confirmar Nueva Contraseña</label>
                     <span toggle="#confirmPassword" class="fa fa-fw fa-eye toggle-password"></span>
                 </div>

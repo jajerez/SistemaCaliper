@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+iniciarSesionSegura();
 require 'db.php'; // Archivo con la conexión a la base de datos
 require_once __DIR__ . '/mailer.php';
 
@@ -10,7 +11,17 @@ $inTransaction = false;
 
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarHoneypot();
+        verificarRateLimit('reset_password', 5, 900);
+        validarCaptcha($_POST['captcha'] ?? '');
+
         $email = trim($_POST['email'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception('El correo electrónico ingresado no es válido.');
+        }
+
+        // Mensaje genérico para evitar enumeración de correos registrados
+        $mensajeGenerico = 'Si el correo está registrado, hemos enviado un enlace de restablecimiento (revisa también tu carpeta de spam).';
 
         // Verificar si el correo electrónico existe
         $stmt = $conn->prepare("SELECT id, username FROM usuarios WHERE email = ?");
@@ -29,14 +40,21 @@ try {
             $conn->begin_transaction();
             $inTransaction = true;
 
-            // Guardar el token en la base de datos con expiración de 1 hora
+            // Invalidar tokens previos del mismo usuario y guardar el nuevo (1 hora)
+            $delStmt = $conn->prepare("DELETE FROM password_resets WHERE user_id = ?");
+            if ($delStmt) {
+                $delStmt->bind_param("i", $user_id);
+                $delStmt->execute();
+                $delStmt->close();
+            }
+
             $insertStmt = $conn->prepare("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))");
             if (!$insertStmt) {
-                throw new Exception("Error preparando consulta: " . $conn->error);
+                throw new Exception('Error interno al procesar la solicitud.');
             }
             $insertStmt->bind_param("is", $user_id, $token);
             if (!$insertStmt->execute()) {
-                throw new Exception("Error al guardar token: " . $insertStmt->error);
+                throw new Exception('Error interno al generar el token de restablecimiento.');
             }
             $insertStmt->close();
 
@@ -96,18 +114,17 @@ try {
             </body>
             </html>';
 
-            // Enviar el correo electrónico vía SMTP (PHPMailer)
+            // Enviar el correo electrónico vía mailer central
             enviarCorreoSMTP($email, $username, 'Restablecimiento de Contraseña', $emailContent);
 
             $conn->commit();
             $inTransaction = false;
-
-            $response['message'] = 'Hemos enviado un enlace de restablecimiento a su correo electrónico.';
-            $response['success'] = true;
         } else {
             $stmt->close();
-            $response['message'] = 'El correo electrónico no existe en nuestra base de datos.';
         }
+
+        $response['message'] = $mensajeGenerico;
+        $response['success'] = true;
     } else {
         throw new Exception('Método de solicitud no válido.');
     }

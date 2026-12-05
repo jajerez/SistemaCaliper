@@ -11,7 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
     // Verificar que la conexión a la base de datos esté establecida
     if ($conn->connect_error) {
-        die("Error en la conexión con la base de datos: " . $conn->connect_error);
+        http_response_code(500);
+        echo "Error interno de conexión.";
+        exit;
     }
 
     // Ejecutar diferentes acciones en función del tipo de evento
@@ -114,7 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Cerrar la conexión
-    $stmt->close();
+    if (isset($stmt) && $stmt) {
+        $stmt->close();
+    }
     $conn->close();
 } else {
     echo "Solicitud inválida.";

@@ -1,5 +1,6 @@
 <?php
-    session_start();
+    require_once __DIR__ . '/auth/security.php';
+    iniciarSesionSegura();
 ?>
 <?php
     if (isset($_SESSION['username'])) {

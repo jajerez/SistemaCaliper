@@ -1,8 +1,15 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+iniciarSesionSegura();
 require 'db.php'; // Archivo con la conexión a la base de datos
 
-$token = $_GET['token'];
+$token = trim($_GET['token'] ?? '');
+if ($token === '' || !preg_match('/^[a-f0-9]{20,128}$/i', $token)) {
+    http_response_code(400);
+    echo "Token inválido o el correo ya ha sido confirmado.";
+    $conn->close();
+    exit;
+}
 
 $stmt = $conn->prepare("SELECT id, username FROM usuarios WHERE token = ? AND is_active = 0");
 $stmt->bind_param("s", $token);
@@ -16,8 +23,9 @@ if ($stmt->num_rows > 0) {
     $update_stmt = $conn->prepare("UPDATE usuarios SET is_active = 1, token = '' WHERE id = ?");
     $update_stmt->bind_param("i", $user_id);
     if ($update_stmt->execute()) {
-        // Crear sesión para el usuario
-        $_SESSION['user_id'] = $user_id;
+        // Regenerar ID de sesión y crear sesión para el usuario
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $user_id;
         $_SESSION['username'] = $username;
 
         // Mostrar pop-up y redirigir después de unos segundos

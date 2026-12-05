@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/security.php';
+iniciarSesionSegura();
 require 'db.php'; // Archivo con la conexión a la base de datos
 require_once __DIR__ . '/mailer.php';
 
@@ -10,38 +11,55 @@ $inTransaction = false;
 
 try {
     if ($db_error !== null) {
-        throw new Exception($db_error);
+        throw new Exception('Error temporal de conexión con la base de datos.');
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarHoneypot();
+        verificarRateLimit('register', 5, 900);
+        validarCaptcha($_POST['captcha'] ?? '');
+
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
-        $password = password_hash($_POST['password'] ?? '', PASSWORD_BCRYPT);
+        $rawPassword = (string) ($_POST['password'] ?? '');
+
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
+            throw new Exception('El nombre de usuario debe tener entre 3 y 50 caracteres (solo letras, números, punto, guión o guión bajo).');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception('El correo electrónico ingresado no es válido.');
+        }
+        if (strlen($rawPassword) < 8) {
+            throw new Exception('La contraseña debe tener al menos 8 caracteres.');
+        }
+
+        $password = password_hash($rawPassword, PASSWORD_BCRYPT);
         $token = bin2hex(random_bytes(50));
 
         // Verificar si el usuario o correo ya existe
         $checkStmt = $conn->prepare("SELECT id FROM usuarios WHERE username = ? OR email = ?");
         if (!$checkStmt) {
-            throw new Exception("Error preparing statement: " . $conn->error);
+            throw new Exception('Error interno al validar disponibilidad de usuario.');
         }
         $checkStmt->bind_param("ss", $username, $email);
         $checkStmt->execute();
         $checkStmt->store_result();
 
         if ($checkStmt->num_rows > 0) {
+            $checkStmt->close();
             $response['message'] = 'El nombre de usuario o correo electrónico ya está en uso.';
             echo json_encode($response);
             exit;
         }
         $checkStmt->close();
 
-        // Iniciar transacción: si falla el envío SMTP, no queda el usuario huérfano sin confirmar
+        // Iniciar transacción: si falla el envío de correo, no queda el usuario huérfano sin confirmar
         $conn->begin_transaction();
         $inTransaction = true;
 
         $stmt = $conn->prepare("INSERT INTO usuarios (username, email, password, token, is_active) VALUES (?, ?, ?, ?, 0)");
         if (!$stmt) {
-            throw new Exception("Error preparing statement: " . $conn->error);
+            throw new Exception('Error interno al registrar el usuario.');
         }
 
         $stmt->bind_param("ssss", $username, $email, $password, $token);

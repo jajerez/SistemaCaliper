@@ -1,56 +1,82 @@
-<?php 
-
-//console.log("Respuesta del servidor: " + $directoryPath1 );
+<?php
+// Listado seguro de reportes: confinado estrictamente a web/Reportes/<carpeta_valida>
 $output = '';
-if (isset($_POST['directoryPath'])) {
-    $directoryPath1 =$_POST['directoryPath'];
-    if (is_dir($directoryPath1)) {
-        $archivos = scandir($directoryPath1); 
-        $num = 0;
-        $output = '';
-        for ($i = 0; $i < count($archivos); $i++) {
-            if (pathinfo($archivos[$i], PATHINFO_EXTENSION) == "zip" or pathinfo($archivos[$i], PATHINFO_EXTENSION) == "pro") {
-                $num++;
-                $output .= '<tr>';
-                $output .= '<th scope="row">' . $num . '</th>';
-                $output .= '<td>' . (pathinfo($archivos[$i], PATHINFO_EXTENSION) == "zip" ? $archivos[$i] : substr($archivos[$i], 0, strlen($archivos[$i]) - 4)) . '</td>';
-                
-                $fecha = substr($archivos[$i], 0, 8);
-                $hora = substr($archivos[$i], 9, 6);
-                $fechaFormateada = substr($fecha, 0, 2) . '-' . substr($fecha, 2, 2) . '-' . substr($fecha, 4, 4);
-                $horaFormateada = substr($hora, 0, 2) . ':' . substr($hora, 2, 2) . ':' . substr($hora, 4, 2);
-                $output .= '<td>' . $fechaFormateada . ' ' . $horaFormateada . '</td>';
-                
-                $info = pathinfo($archivos[$i]);
-                $nombreBase = $info['filename'];
-                $ultimosCuatro = substr($nombreBase, -4);
-                if ($info['extension'] == "zip") {
-                    if ($ultimosCuatro === '_SV_') {
-                        $estado = "Validacion con observaciones";
-                    } elseif (strpos($nombreBase, '_inprocess') !== false) {
-                        $estado = "En proceso";
-                    } else {
-                        $estado = "Validacion Correcta"; 
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['directoryPath'])) {
+    $rawPath = trim((string) $_POST['directoryPath']);
+
+    // Solo permitir exactamente "Reportes/<identificador>" sin "..", "/" ni caracteres peligrosos
+    if (preg_match('#^Reportes/([a-zA-Z0-9._-]{1,80})$#', $rawPath, $matches)) {
+        $subcarpeta = $matches[1];
+        if ($subcarpeta !== '.' && $subcarpeta !== '..') {
+            $baseReportes = realpath(__DIR__ . '/Reportes');
+            $targetDir    = $baseReportes !== false ? realpath($baseReportes . DIRECTORY_SEPARATOR . $subcarpeta) : false;
+
+            if (
+                $baseReportes !== false
+                && $targetDir !== false
+                && is_dir($targetDir)
+                && strpos($targetDir, $baseReportes . DIRECTORY_SEPARATOR) === 0
+            ) {
+                $archivos = scandir($targetDir);
+                if (is_array($archivos)) {
+                    $num = 0;
+                    foreach ($archivos as $archivo) {
+                        $ext = strtolower((string) pathinfo($archivo, PATHINFO_EXTENSION));
+                        if ($ext !== 'zip' && $ext !== 'pro') {
+                            continue;
+                        }
+
+                        $num++;
+                        $nombreMostrado = ($ext === 'zip')
+                            ? $archivo
+                            : substr($archivo, 0, max(0, strlen($archivo) - 4));
+
+                        $fecha = substr($archivo, 0, 8);
+                        $hora  = substr($archivo, 9, 6);
+                        $fechaFormateada = substr($fecha, 0, 2) . '-' . substr($fecha, 2, 2) . '-' . substr($fecha, 4, 4);
+                        $horaFormateada  = substr($hora, 0, 2) . ':' . substr($hora, 2, 2) . ':' . substr($hora, 4, 2);
+
+                        $nombreBase   = (string) pathinfo($archivo, PATHINFO_FILENAME);
+                        $ultimosCuatro = substr($nombreBase, -4);
+                        if ($ext === 'zip') {
+                            if ($ultimosCuatro === '_SV_') {
+                                $estado = 'Validacion con observaciones';
+                            } elseif (strpos($nombreBase, '_inprocess') !== false) {
+                                $estado = 'En proceso';
+                            } else {
+                                $estado = 'Validacion Correcta';
+                            }
+                        } else {
+                            $estado = 'Validacion Correcta';
+                        }
+
+                        $safeNombre = htmlspecialchars($nombreMostrado, ENT_QUOTES, 'UTF-8');
+                        $safeFecha  = htmlspecialchars($fechaFormateada . ' ' . $horaFormateada, ENT_QUOTES, 'UTF-8');
+                        $safeEstado = htmlspecialchars($estado, ENT_QUOTES, 'UTF-8');
+
+                        $output .= '<tr>';
+                        $output .= '<th scope="row">' . $num . '</th>';
+                        $output .= '<td>' . $safeNombre . '</td>';
+                        $output .= '<td>' . $safeFecha . '</td>';
+                        $output .= '<td>' . $safeEstado . '</td>';
+
+                        if (strpos($nombreBase, '_inprocess') === false) {
+                            $href = 'Reportes/' . rawurlencode($subcarpeta) . '/' . rawurlencode($archivo);
+                            $safeDownload = htmlspecialchars($archivo, ENT_QUOTES, 'UTF-8');
+                            $output .= '<td><a title="Descargar Archivo" href="' . $href . '" download="' . $safeDownload . '"><span class="fas fa-download" aria-hidden="true" style="color: blue; font-size:18px;text-align:center;"></span></a></td>';
+                        } else {
+                            $output .= '<td></td>';
+                        }
+
+                        $output .= '</tr>';
                     }
-                } else {
-                    $estado = "Validacion Correcta";
                 }
-                $output .= '<td>' . $estado . '</td>';
-                
-                if (strpos($nombreBase, '_inprocess') === false) {
-                    $output .= '<td><a title="Descargar Archivo" href="' . $directoryPath1 . '/' . $archivos[$i] . '" download="' . $archivos[$i] . '"><span class="fas fa-download" aria-hidden="true" style="color: blue; font-size:18px;text-align:center;"></span></a></td>';
-                } else {
-                    $output .= '<td></td>';
-                }
-
-                
-                $output .= '</tr>';
-            } 
-        }   
+            }
+        }
     }
-
 } else {
-    echo "No se proporcionó un numero de proceso Valido";
+    echo 'No se proporcionó un numero de proceso Valido';
 }
 
 echo $output;
