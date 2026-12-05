@@ -1,19 +1,12 @@
 <?php
 session_start();
 require 'db.php'; // Archivo con la conexión a la base de datos
-require '../vendor/autoload.php'; // Asegúrate de haber instalado SendGrid via Composer
-
-use SendGrid\Mail\Mail;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__, '../var_entorno.env');
-$dotenv->load();
-
+require_once __DIR__ . '/mailer.php';
 
 header('Content-Type: application/json');
 
 $response = ['success' => false, 'message' => ''];
+$inTransaction = false;
 
 try {
     if ($db_error !== null) {
@@ -21,9 +14,9 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $username = $_POST['username'];
-        $email = $_POST['email'];
-        $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
+        $username = trim($_POST['username'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = password_hash($_POST['password'] ?? '', PASSWORD_BCRYPT);
         $token = bin2hex(random_bytes(50));
 
         // Verificar si el usuario o correo ya existe
@@ -42,16 +35,20 @@ try {
         }
         $checkStmt->close();
 
-        // Temporalmente se registra con is_active = 1 mientras SendGrid está comentado:
-        // $stmt = $conn->prepare("INSERT INTO usuarios (username, email, password, token, is_active) VALUES (?, ?, ?, ?, 0)");
-        $stmt = $conn->prepare("INSERT INTO usuarios (username, email, password, token, is_active) VALUES (?, ?, ?, ?, 1)");
+        // Iniciar transacción: si falla el envío SMTP, no queda el usuario huérfano sin confirmar
+        $conn->begin_transaction();
+        $inTransaction = true;
+
+        $stmt = $conn->prepare("INSERT INTO usuarios (username, email, password, token, is_active) VALUES (?, ?, ?, ?, 0)");
         if (!$stmt) {
             throw new Exception("Error preparing statement: " . $conn->error);
         }
 
         $stmt->bind_param("ssss", $username, $email, $password, $token);
 
-        //$emailContent = $_ENV['EMAIL_TEMPLATE_HTML'];
+        $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+        $confirmLink  = 'https://ahusa.cl/auth/confirm.php?token=' . urlencode($token);
+
         $emailContent = '
         <html>
         <head>
@@ -92,59 +89,41 @@ try {
                 </div>
                 <div class="email-content">
                     <h1>Bienvenido al sistema AHUSA Caliper</h1>
-                    <p>Estimado {{username}},</p>
+                    <p>Estimado ' . $safeUsername . ',</p>
                     <p>Nos complace darte la bienvenida al sistema AHUSA Caliper, una herramienta diseñada para ayudarte a optimizar al máximo tu bosque.</p>
                     <p>Por favor, confirma tu correo electrónico para empezar a utilizar nuestra plataforma:</p>
-                    <p><a href="http://ahusa.cl/auth/confirm.php?token={{token}}" class="confirm-btn">Confirmar correo electrónico</a></p>
+                    <p><a href="' . $confirmLink . '" class="confirm-btn">Confirmar correo electrónico</a></p>
                     <p>Si tienes alguna pregunta, no dudes en contactarnos.</p>
                     <p>¡Gracias por unirte a nosotros!</p>
                     <p>Saludos,<br>El equipo de AHUSA</p>
                 </div>
                 <div class="email-footer">
-                    <p>© 2024 AHUSA. Todos los derechos reservados.</p>
+                    <p>© ' . date('Y') . ' AHUSA. Todos los derechos reservados.</p>
                 </div>
             </div>
         </body>
         </html>';
-        $emailContent = str_replace('{{username}}', $username, $emailContent);
-        $emailContent = str_replace('{{token}}', $token, $emailContent);
 
-        if ($stmt->execute()) {
-            /* === BLOQUE SENDGRID COMENTADO TEMPORALMENTE ===
-            $emailObj = new Mail();
-            $emailObj->setFrom("acount@ahusa.cl", "Acount AHUSA");
-            $emailObj->setSubject("Confirma tu correo electrónico");
-            $emailObj->addTo($email, $username);
-            $emailObj->addContent(
-                "text/html", 
-                $emailContent
-                
-            );
-            $apiKey = $_ENV['API_KEY_SENDGRID'];
-            $sendgrid = new \SendGrid($apiKey);
-            try {
-                $responseSendgrid = $sendgrid->send($emailObj);
-                if ($responseSendgrid->statusCode() == 202) {
-                    $response['message'] = 'Registro exitoso. Por favor, revisa tu correo electrónico para confirmar tu cuenta.';
-                    $response['success'] = true;
-                } else {
-                    throw new Exception("Error al enviar el correo: " . $responseSendgrid->body());
-                }
-            } catch (Exception $e) {
-                throw new Exception("El mensaje no pudo ser enviado. Error de SendGrid: {$e->getMessage()}");
-            }
-            === FIN BLOQUE SENDGRID COMENTADO === */
-
-            $response['message'] = 'Registro exitoso. Tu cuenta ya está activa y puedes iniciar sesión.';
-            $response['success'] = true;
-        } else {
+        if (!$stmt->execute()) {
             throw new Exception('Error al registrar el usuario: ' . $stmt->error);
         }
         $stmt->close();
+
+        // Enviar correo de confirmación vía SMTP (PHPMailer)
+        enviarCorreoSMTP($email, $username, 'Confirma tu correo electrónico', $emailContent);
+
+        $conn->commit();
+        $inTransaction = false;
+
+        $response['message'] = 'Registro exitoso. Por favor, revisa tu correo electrónico para confirmar tu cuenta.';
+        $response['success'] = true;
     } else {
         throw new Exception('Método de solicitud no válido.');
     }
 } catch (Exception $e) {
+    if ($inTransaction) {
+        $conn->rollback();
+    }
     $response['message'] = $e->getMessage();
 }
 

@@ -1,20 +1,16 @@
 <?php
 session_start();
 require 'db.php'; // Archivo con la conexión a la base de datos
-require '../vendor/autoload.php'; // Asegúrate de haber instalado SendGrid via Composer
-
-use SendGrid\Mail\Mail;
-
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__, '../var_entorno.env');
-$dotenv->load();
+require_once __DIR__ . '/mailer.php';
 
 header('Content-Type: application/json');
 
 $response = ['success' => false, 'message' => ''];
+$inTransaction = false;
 
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $email = $_POST['email'];
+        $email = trim($_POST['email'] ?? '');
 
         // Verificar si el correo electrónico existe
         $stmt = $conn->prepare("SELECT id, username FROM usuarios WHERE email = ?");
@@ -25,18 +21,28 @@ try {
         if ($stmt->num_rows > 0) {
             $stmt->bind_result($user_id, $username);
             $stmt->fetch();
+            $stmt->close();
 
             // Generar un token de restablecimiento
             $token = bin2hex(random_bytes(50));
 
-            // Guardar el token en la base de datos con una fecha de expiración
-            $expires_at = date('Y-m-d H:i:s', time() + 3600); // Agrega 1 hora (3600 segundos) al tiempo actual
-            $stmt = $conn->prepare("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))");
-            $stmt->bind_param("is", $user_id, $token);
-            $stmt->execute();
+            $conn->begin_transaction();
+            $inTransaction = true;
+
+            // Guardar el token en la base de datos con expiración de 1 hora
+            $insertStmt = $conn->prepare("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))");
+            if (!$insertStmt) {
+                throw new Exception("Error preparando consulta: " . $conn->error);
+            }
+            $insertStmt->bind_param("is", $user_id, $token);
+            if (!$insertStmt->execute()) {
+                throw new Exception("Error al guardar token: " . $insertStmt->error);
+            }
+            $insertStmt->close();
 
             // Preparar el contenido del correo electrónico
-            $reset_link = "https://ahusa.cl/auth/reset_password.php?token=" . $token;
+            $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+            $reset_link   = "https://ahusa.cl/auth/reset_password.php?token=" . urlencode($token);
             $emailContent = '
             <html>
             <head>
@@ -77,48 +83,38 @@ try {
                     </div>
                     <div class="email-content">
                         <h1>Restablecimiento de Contraseña</h1>
-                        <p>Estimado ' . $username . ',</p>
+                        <p>Estimado ' . $safeUsername . ',</p>
                         <p>Has solicitado restablecer tu contraseña. Haz clic en el enlace a continuación para crear una nueva contraseña:</p>
                         <p><a href="' . $reset_link . '" class="reset-btn">Restablecer Contraseña</a></p>
                         <p>Este enlace expirará en 1 hora.</p>
                         <p>Si no solicitaste este cambio, puedes ignorar este correo.</p>
                     </div>
                     <div class="email-footer">
-                        <p>© 2024 AHUSA. Todos los derechos reservados.</p>
+                        <p>© ' . date('Y') . ' AHUSA. Todos los derechos reservados.</p>
                     </div>
                 </div>
             </body>
             </html>';
 
-            // Enviar el correo electrónico usando SendGrid
-            $emailObj = new Mail();
-            $emailObj->setFrom("acount@ahusa.cl", "Acount AHUSA");
-            $emailObj->setSubject("Restablecimiento de Contraseña");
-            $emailObj->addTo($email, $username);
-            $emailObj->addContent("text/html", $emailContent);
+            // Enviar el correo electrónico vía SMTP (PHPMailer)
+            enviarCorreoSMTP($email, $username, 'Restablecimiento de Contraseña', $emailContent);
 
-            $apiKey = $_ENV['API_KEY_SENDGRID'];
-            $sendgrid = new \SendGrid($apiKey);
+            $conn->commit();
+            $inTransaction = false;
 
-            try {
-                $responseSendgrid = $sendgrid->send($emailObj);
-                if ($responseSendgrid->statusCode() == 202) {
-                    $response['message'] = 'Hemos enviado un enlace de restablecimiento a su correo electrónico.';
-                    $response['success'] = true;
-                } else {
-                    throw new Exception("Error al enviar el correo: " . $responseSendgrid->body());
-                }
-            } catch (Exception $e) {
-                throw new Exception("El mensaje no pudo ser enviado. Error de SendGrid: {$e->getMessage()}");
-            }
+            $response['message'] = 'Hemos enviado un enlace de restablecimiento a su correo electrónico.';
+            $response['success'] = true;
         } else {
+            $stmt->close();
             $response['message'] = 'El correo electrónico no existe en nuestra base de datos.';
         }
-        $stmt->close();
     } else {
         throw new Exception('Método de solicitud no válido.');
     }
 } catch (Exception $e) {
+    if ($inTransaction) {
+        $conn->rollback();
+    }
     $response['message'] = $e->getMessage();
 }
 

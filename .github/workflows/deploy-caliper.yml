@@ -61,6 +61,7 @@ jobs:
           # archivos_subida/, archivos_bajar/, vendor/, var_entorno.env y otros sub-sitios.
           rsync -rlDzvc -i \
             --exclude='var_entorno.env' \
+            --exclude='var_entorno.env.example' \
             --exclude='auth/db.php' \
             --exclude='auth/db.example.php' \
             --exclude='auth/smtp_test.php' \
