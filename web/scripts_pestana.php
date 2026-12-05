@@ -20,12 +20,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['directoryPath'])) {
             ) {
                 $archivos = scandir($targetDir);
                 if (is_array($archivos)) {
-                    $num = 0;
+                    // Filtrar solo .zip y .pro y ordenar cronológicamente (más antiguo = 1, más reciente = N)
+                    $validos = [];
                     foreach ($archivos as $archivo) {
                         $ext = strtolower((string) pathinfo($archivo, PATHINFO_EXTENSION));
                         if ($ext !== 'zip' && $ext !== 'pro') {
                             continue;
                         }
+                        if (preg_match('/^(\d{2})(\d{2})(\d{4})_(\d{6})/', $archivo, $m)) {
+                            // Clave ordenable YYYYMMDDHHMMSS
+                            $sortKey = $m[3] . $m[2] . $m[1] . $m[4];
+                        } else {
+                            $mtime = @filemtime($targetDir . DIRECTORY_SEPARATOR . $archivo);
+                            $sortKey = $mtime !== false ? date('YmdHis', $mtime) : '00000000000000';
+                        }
+                        $validos[] = [
+                            'archivo' => $archivo,
+                            'ext'     => $ext,
+                            'sortKey' => $sortKey,
+                        ];
+                    }
+
+                    usort($validos, static function (array $a, array $b): int {
+                        return strcmp($a['sortKey'], $b['sortKey']);
+                    });
+
+                    $num = 0;
+                    foreach ($validos as $item) {
+                        $archivo = $item['archivo'];
+                        $ext     = $item['ext'];
+                        $sortKey = $item['sortKey'];
 
                         $num++;
                         $nombreMostrado = ($ext === 'zip')
@@ -54,11 +78,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['directoryPath'])) {
                         $safeNombre = htmlspecialchars($nombreMostrado, ENT_QUOTES, 'UTF-8');
                         $safeFecha  = htmlspecialchars($fechaFormateada . ' ' . $horaFormateada, ENT_QUOTES, 'UTF-8');
                         $safeEstado = htmlspecialchars($estado, ENT_QUOTES, 'UTF-8');
+                        $safeOrder  = htmlspecialchars($sortKey, ENT_QUOTES, 'UTF-8');
 
                         $output .= '<tr>';
                         $output .= '<th scope="row">' . $num . '</th>';
                         $output .= '<td>' . $safeNombre . '</td>';
-                        $output .= '<td>' . $safeFecha . '</td>';
+                        $output .= '<td data-order="' . $safeOrder . '">' . $safeFecha . '</td>';
                         $output .= '<td>' . $safeEstado . '</td>';
 
                         if (strpos($nombreBase, '_inprocess') === false) {
