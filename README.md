@@ -25,6 +25,12 @@ flowchart TD
         Celery["4. Python Ejecutor (celery.service)\n/Openfields/colas/Calyper_Valida_v4_cola.py"]
         Flower["Monitor Flower (flower.service)\n127.0.0.1:5555"]
         Out[("Resultados y Reportes\n/Openfields/CALYPER_Valida/\n/var/www/html/SistemaCaliper/Reportes/")]
+        Mailer["5. Motor de Correo\nauth/mailer.php\n(var_entorno.env)"]
+    end
+
+    subgraph MailCloud ["Salida de Correo (HTTPS :443)"]
+        GAS["Google Apps Script Web App\n(Token Secreto + GmailApp)"]
+        Inbox(["Bandeja del Usuario"])
     end
 
     Dev -->|"git push origin main"| Repo
@@ -40,7 +46,44 @@ flowchart TD
     Celery --> Out
     Out -->|"Descarga de reportes"| Web
     Flower -.->|"Monitorea cola y workers"| Redis
+
+    Web -->|"register_api.php\nsend_reset_email.php"| Mailer
+    Mailer -->|"POST JSON (HTTPS 443)\nMAIL_DRIVER=apps_script"| GAS
+    GAS -->|"Envío HTML"| Inbox
+    Inbox -->|"Enlace https://ahusa.cl/auth/confirm.php"| Apache
 ```
+
+---
+
+## Arquitectura de Correo (Sin API de Pago)
+
+El servidor VPS (`srv017027`) bloquea a nivel de red todos los puertos SMTP salientes (`25`, `465`, `587` y `2525`). Para enviar correos de **confirmación de registro** y **recuperación de contraseña** sin depender de APIs de pago (SendGrid/MailerSend), el sistema centraliza los envíos en `web/auth/mailer.php` con arquitectura de doble driver:
+
+```mermaid
+flowchart LR
+    Reg["auth/register_api.php\n(is_active = 0 + transacción)"]
+    Reset["auth/send_reset_email.php\n(token 1h + transacción)"]
+    Mailer["auth/mailer.php\nenviarCorreoSMTP()"]
+    Env[("var_entorno.env\n(solo en servidor, chmod 640)")]
+    GAS["Google Apps Script\nHTTPS :443 (Activo)"]
+    SMTP["PHPMailer SMTP\n:465 / :587 (Alternativo)"]
+    User(["Correo del Usuario"])
+
+    Reg --> Mailer
+    Reset --> Mailer
+    Env -.->|"MAIL_DRIVER + credenciales"| Mailer
+    Mailer -->|"MAIL_DRIVER=apps_script"| GAS
+    Mailer -.->|"MAIL_DRIVER=smtp"| SMTP
+    GAS --> User
+    SMTP -.-> User
+```
+
+### Cómo está configurado
+- **Controlador central:** `web/auth/mailer.php` lee `var_entorno.env` (vía `vlucas/phpdotenv`) y enruta el envío según `MAIL_DRIVER`:
+  - **`apps_script` (activo en producción):** hace un `POST` JSON por **HTTPS (`443`)** a un Web App propio de **Google Apps Script** autenticado con un token secreto de 64 caracteres (`APPS_SCRIPT_TOKEN`), que despacha el correo HTML vía `GmailApp.sendEmail(...)` con `replyTo: acount@ahusa.cl`.
+  - **`smtp` (respaldo listo para usar):** usa **`PHPMailer`** (`^6.9`) directo por `465` (SSL) o `587` (STARTTLS). Si el proveedor del VPS habilita salida SMTP en el futuro, basta cambiar `MAIL_DRIVER=smtp` en `var_entorno.env` sin tocar código PHP.
+- **Confirmación obligatoria de registro:** `web/auth/register_api.php` crea el usuario con `is_active = 0` dentro de una **transacción MySQL**. Si el envío falla, ejecuta `rollback` automático para no dejar cuentas bloqueadas/huérfanas. Al hacer clic en `https://ahusa.cl/auth/confirm.php?token=...`, la cuenta pasa a `is_active = 1`.
+- **Seguridad de credenciales:** `var_entorno.env` nunca se sube a Git ni se sobrescribe en `rsync`, y en el servidor se protege con `chmod 640` y grupo `www-data`. En Git solo vive la plantilla [web/var_entorno.env.example](./web/var_entorno.env.example).
 
 ---
 
@@ -80,9 +123,10 @@ cp SistemaCaliper/colas/*.py /Openfields/colas/ && chmod +x /Openfields/colas/*.
 # Dependencias PHP
 cd /var/www/html/SistemaCaliper && composer install --no-dev
 
-# Crear archivos de credenciales locales (copiar desde plantilla)
-cp auth/db.example.php auth/db.php   # Editar con usuario/clave real de BD
-nano var_entorno.env                 # Definir variables SMTP y entorno
+# Crear archivos de credenciales locales (copiar desde plantillas)
+cp auth/db.example.php auth/db.php              # Editar con usuario/clave real de BD
+cp var_entorno.env.example var_entorno.env      # Editar MAIL_DRIVER, APPS_SCRIPT_URL/TOKEN o SMTP_*
+chmod 640 var_entorno.env && sudo chgrp www-data var_entorno.env
 ```
 
 ### 4. Habilitar servicios `systemd` (Celery + Flower + Redis)
