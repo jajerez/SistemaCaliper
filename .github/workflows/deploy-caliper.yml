@@ -107,7 +107,7 @@ jobs:
             "${SSH_USER}@${SSH_HOST}" '
             set -e
             echo "=== Recargando worker Celery (systemd Restart=always con User=jjerez) ==="
-            pkill -TERM -f "celery -A Calyper_Valida_v4_cola worker" || true
+            pkill -TERM -f "[c]elery -A Calyper_Valida_v4_cola worker" || true
             sleep 4
             echo "=== Estado de servicios ==="
             systemctl is-active apache2
