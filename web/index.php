@@ -56,54 +56,65 @@
 
 <body>
     <!-- *************** Barra de navegación superior del sistema navbar-dark bg-success ****************************** -->
-    <div class="row"> <!-- En cabezado del Sistema Caliper 2.0 -->
-        <div class="col-md-1">
+    <div class="row caliper-header-row"> <!-- En cabezado del Sistema Caliper 2.0 -->
+        <div class="col-md-1 caliper-header-spacer">
         </div>
         <div class="col-md-12">
-            <nav class="navbar navbar-expand-md navbar-dark">
+            <nav class="navbar navbar-expand-md navbar-dark caliper-navbar">
                 <!-- Barra de Navegación superior del MENU Calyper -->
-                <img src="imagenes/logo-transparente_2.png" class="float-start" alt="..."> <!-- Logo del encabezado -->
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown"
-                    aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <img src="imagenes/logo-transparente_2.png" class="float-start caliper-navbar-logo" alt="Logo Calyper"> <!-- Logo del encabezado -->
+                <span id="mobileActiveSectionLabel" class="mobile-section-label">Procesa Inventario</span>
+                <button id="mobileMenuToggle" class="navbar-toggler" type="button"
+                    aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Abrir menú de navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                <div id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
                 <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                    <div class="mobile-drawer-header">
+                        <div class="mobile-drawer-brand">
+                            <span class="mobile-drawer-title">Menú Calyper</span>
+                            <?php if (isset($_SESSION['username'])) : ?>
+                                <span class="mobile-drawer-user"><i class="fas fa-user-circle"></i> <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <button type="button" id="mobileMenuClose" class="mobile-drawer-close" aria-label="Cerrar menú">&times;</button>
+                    </div>
                     <!--Opciones del menú-->
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab1')">Procesa Inventario</a>
+                            <a class="nav-link mobile-tab-active" href="#" data-tab="tab1" onclick="openTab('tab1'); return false;"><i class="fas fa-tree mobile-nav-icon" aria-hidden="true"></i>Procesa Inventario</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab9')">Entrega de Resultados</a>
+                            <a class="nav-link" href="#" data-tab="tab9" onclick="openTab('tab9'); return false;"><i class="fas fa-file-alt mobile-nav-icon" aria-hidden="true"></i>Entrega de Resultados</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab2')">Modelos de Altura</a>
+                            <a class="nav-link" href="#" data-tab="tab2" onclick="openTab('tab2'); return false;"><i class="fas fa-ruler-vertical mobile-nav-icon" aria-hidden="true"></i>Modelos de Altura</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab3')">Modelo de sitio</a>
+                            <a class="nav-link" href="#" data-tab="tab3" onclick="openTab('tab3'); return false;"><i class="fas fa-chart-line mobile-nav-icon" aria-hidden="true"></i>Modelo de sitio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab5')">Esquema Trozado</a>
+                            <a class="nav-link" href="#" data-tab="tab5" onclick="openTab('tab5'); return false;"><i class="fas fa-cut mobile-nav-icon" aria-hidden="true"></i>Esquema Trozado</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab6')">Modelos de Ahusamiento</a>
+                            <a class="nav-link" href="#" data-tab="tab6" onclick="openTab('tab6'); return false;"><i class="fas fa-wave-square mobile-nav-icon" aria-hidden="true"></i>Modelos de Ahusamiento</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" onclick="openTab('tab7')">Acerca de Calyper</a>
+                            <a class="nav-link" href="#" data-tab="tab7" onclick="openTab('tab7'); return false;"><i class="fas fa-info-circle mobile-nav-icon" aria-hidden="true"></i>Acerca de Calyper</a>
                         </li>
-                        <li class="nav-item dropdown">
+                        <li class="nav-item dropdown caliper-auth-item">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
-                                Autenticación
+                                <i class="fas fa-user-lock mobile-nav-icon" aria-hidden="true"></i>Autenticación
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                                 <?php
 								if (!isset($_SESSION['username'])) {
-									echo "<li><a class='dropdown-item' href='auth/register.php'>Registrarse</a></li>";
-									echo "<li><a class='dropdown-item' href='auth/login.php'>Log In</a></li>";
+									echo "<li><a class='dropdown-item' href='auth/register.php'><i class='fas fa-user-plus mobile-nav-icon' aria-hidden='true'></i>Registrarse</a></li>";
+									echo "<li><a class='dropdown-item' href='auth/login.php'><i class='fas fa-sign-in-alt mobile-nav-icon' aria-hidden='true'></i>Log In</a></li>";
 								} else {
 									echo "<li><hr class='dropdown-divider'></li>";
-									echo "<li><a class='dropdown-item' href='auth/logout.php'>Salir</a></li>";
+									echo "<li><a class='dropdown-item' href='auth/logout.php'><i class='fas fa-sign-out-alt mobile-nav-icon' aria-hidden='true'></i>Salir</a></li>";
 								}
 								?>
 
@@ -117,29 +128,29 @@
     </div> <!-- FIN En cabezado del Sistema Caliper 2.0 -->
 
     <!-- *************** Caja contenedora de la gestión del número del proceso **************************************** -->
-    <div class="container mt-2 mb-1 custom-container"> <!-- Sección de gestión del número del proceso -->
-        <div class="row">
+    <div class="container mt-2 mb-1 custom-container caliper-process-bar"> <!-- Sección de gestión del número del proceso -->
+        <div class="row caliper-process-row">
             <?php
                 if (isset($_SESSION['username'])) {
                     $username = $_SESSION['username'];
-                    echo "<div class='col-md-8'><label for='Encabezado'><h5>Sistema de Validación y Procesamiento de Inventarios Forestales:</h5></label></div> ";
+                    echo "<div class='col-md-8 caliper-process-title'><label for='Encabezado'><h5>Sistema de Validación y Procesamiento de Inventarios Forestales:</h5></label></div> ";
                 } else {
-                    echo "<div class='col-md-8'><label for='Encabezado'><h5>Sistema de Validación y Procesamiento de Inventarios Forestales:</h5></label></div> ";
+                    echo "<div class='col-md-8 caliper-process-title'><label for='Encabezado'><h5>Sistema de Validación y Procesamiento de Inventarios Forestales:</h5></label></div> ";
                     $numero_proceso = date('YmdHis'); // Genera el número de proceso basado en fecha y hora actual
                 }
 			?>
 
             <?php
                 if (isset($_SESSION['username'])) {
-                    echo "<div class='col-md-1'><h5>Usuario : </h5></div>";
-                    echo "<div class='col-md-2'><input type='text' id='numero_proceso_display' class='form-control' value='$username' readonly></div>";
+                    echo "<div class='col-md-1 caliper-process-label'><h5>Usuario : </h5></div>";
+                    echo "<div class='col-md-2 caliper-process-input'><input type='text' id='numero_proceso_display' class='form-control' value='$username' readonly></div>";
                 } else {
-                    echo "<div class='col-md-1'><h5>Proceso</h5></div>";
-                    echo "<div class='col-md-2'><input type='text' id='numero_proceso_display' class='form-control' value='$numero_proceso' readonly></div>";
+                    echo "<div class='col-md-1 caliper-process-label'><h5>Proceso</h5></div>";
+                    echo "<div class='col-md-2 caliper-process-input'><input type='text' id='numero_proceso_display' class='form-control' value='$numero_proceso' readonly></div>";
                 }
 			?>
 
-            <div class="col-md-1" style="text-align: center;">
+            <div class="col-md-1 caliper-process-copy" style="text-align: center;">
                 <?php
                     if (isset($_SESSION['username'])) {
                         echo "<span onclick=\"copyToClipboard('$username')\" class='input-group-addon'><i class='fas fa-clipboard-check'></i></span>";
@@ -218,7 +229,7 @@
                     <div class="col-md-6">
                         <h5> - Modelo de estimación de alturas</h5>
                     </div>
-                    <div class="col-md-6 d-flex flex-column" style="height: 27px;" >
+                    <div class="col-md-6 d-flex flex-column caliper-nota-box" style="height: 27px;" >
                         <p class="mt-auto mb-0" style="font-size: 12px;"> Nota: Para mayor detalle, consulte la opción <a href="#" id="linkTab2" style="text-decoration: underline; color: blue;">Modelos de Altura</a> del menu. </p>
                         <script>
                             document.getElementById("linkTab2").addEventListener("click", function (e) {
@@ -264,13 +275,13 @@
                 <!-- Sección -Rangos y opciónes de validación  ************** -->
                 <div class="row">
                     <!-- Sección 2,. Seleccion de rangos de validación. Es separada en dos columnas -->
-                    <div class="col-md-6">
+                    <div class="col-md-6 caliper-rangos-section">
                         <!-- Columna izquierda - Rangos de Validación (DAP, H, Esbeltez) -->
-                        <div class="row" style="display: flex; align-items: flex-end">
+                        <div class="row caliper-rango-header" style="display: flex; align-items: flex-end">
                             <div class="col-md-5">
                                 <h5> - Rangos Validación</h5>
                             </div>
-                            <div class="col-md-1"></div>
+                            <div class="col-md-1 caliper-rango-spacer"></div>
                             <div class="col-md-2"><b>
                                     <center>Min&gt;</center>
                                 </b></div>
@@ -279,12 +290,12 @@
                                 </b></div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-rango-row">
                             <!--Fila Rangos DAP-->
                             <div class="col-md-4">
                                 <label>DAP (cm)</label>
                             </div>
-                            <div class="col-md-2"></div>
+                            <div class="col-md-2 caliper-rango-spacer"></div>
                             <div class="col-md-2">
                                 <input type="number" id="dapmin" name="dapmin" class="form-control" value="10">
                             </div>
@@ -293,12 +304,12 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-rango-row">
                             <!--Fila Rangos Aturas-->
                             <div class="col-md-4">
                                 <label>Altura (m)</label>
                             </div>
-                            <div class="col-md-2"></div>
+                            <div class="col-md-2 caliper-rango-spacer"></div>
                             <div class="col-md-2">
                                 <input type="number" id="altmin" name="altmin" class="form-control" value="0">
                             </div>
@@ -307,13 +318,13 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-rango-row">
                             <!--Fila Rangos Altura de Poda-->
                             <div class="col-md-4">
                                 <label>Altura poda (m)</label>
                             </div>
 
-                            <div class="col-md-2"></div>
+                            <div class="col-md-2 caliper-rango-spacer"></div>
                             <div class="col-md-2">
                                 <input type="number" id="altpodmi" name="altpodmi" class="form-control" value="0">
                             </div>
@@ -322,12 +333,12 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-rango-row">
                             <!--Fila Rangos Porcentajes de Altura de Poda-->
                             <div class="col-md-4">
                                 <label>% Altura de poda</label>
                             </div>
-                            <div class="col-md-2"></div>
+                            <div class="col-md-2 caliper-rango-spacer"></div>
                             <div class="col-md-2">
                                 <input type="number" id="porpodamin" name="porpodamin" class="form-control" value="0">
                             </div>
@@ -336,12 +347,12 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-rango-row">
                             <!--Fila Rangos coeficiente de esbeltez-->
                             <div class="col-md-4">
                                 <label>Coef. Esbeltez (H/DAP)</label>
                             </div>
-                            <div class="col-md-2"></div>
+                            <div class="col-md-2 caliper-rango-spacer"></div>
                             <div class="col-md-2">
                                 <input type="number" id="coefmin" name="coefmin" class="form-control" value="0.70">
                             </div>
@@ -352,35 +363,35 @@
                     </div> <!-- FIN Columna izquierda -->
 
                     <!-- *************** Sección 3 y 4, Gráficos y guardado de parámetros  ************** -->
-                    <div class="col-md-6">
+                    <div class="col-md-6 caliper-graficos-section">
                         <!-- Columna derecha - Seleccion Gráficos y modelo de Sitio-->
-                        <div class="row" style="display: flex; align-items: flex-end">
+                        <div class="row caliper-graficos-header" style="display: flex; align-items: flex-end">
                             <!--Fila título de función de Sitio-->
                             <div class="col-md-8">
                                 <h5>- Gráficos a generar.</h5>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 caliper-graficos-dibujar">
                                 <h5>Dibujar</h5>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row caliper-grafico-row">
                             <!--Fila Graficos Dap/H por rodal-->
                             <div class="col-md-8">
                                 <p>(1) Modelos Regresiones DAP-Altura por Rodal</p>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 caliper-radio-group">
                                 <label for="si1">Sí</label>
                                 <input type="radio" id="si1" name="opcion1" value="1" checked>
                                 <label for="no1">No</label>
                                 <input type="radio" id="no1" name="opcion1" value="0">
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row caliper-grafico-row">
                             <!--Fila Graficos de Estadigrafos-->
                             <div class="col-md-8">
                                 <p>(2) Estadigrafos</p>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 caliper-radio-group">
                                 <label for="si2">Sí</label>
                                 <input type="radio" id="si2" name="opcion2" value="1" checked>
                                 <label for="no2">No</label>
@@ -388,12 +399,12 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row caliper-grafico-row">
                             <!--Fila Graficos Dap/H por Parcela-->
                             <div class="col-md-8">
                                 <p>(3) Relación DAP-Altura por parcela</p>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 caliper-radio-group">
                                 <label for="si3">Sí</label>
                                 <input type="radio" id="si3" name="opcion3" value="1">
                                 <label for="no3">No</label>
@@ -591,9 +602,9 @@
                 <!-- Separador--><hr style="border: 1px solid #ccc; margin: 10px 0;">
 
                 <!-- Contenido de la sección -Botones de lanzamiento y resultados del proceso  ****************-->
-                <div class="row">
+                <div class="row caliper-actions-row">
                     <div class="col-md-6" style="overflow: hidden;">
-                        <label>
+                        <label class="caliper-dash-label">
                             <h5>- </h5>
                         </label>
                         <button id="procesarBtn" class="btn custom-btn"
@@ -605,7 +616,7 @@
                         <button id="resultaBtn" class="btn custom-btn" >Entrega Resultados
                         </button>
                     </div>  
-                    <div class="col-md-2" style="overflow: hidden; text-align: right;">
+                    <div class="col-md-2 caliper-actions-logo" style="overflow: hidden; text-align: right;">
                         <img src="imagenes/logo-transparente_2.png" alt="Descripción de la imagen0"
                             style="max-width: 50%; height: auto;">
                     </div>
@@ -654,7 +665,7 @@
                     </div>
                 </div>
                 <div class="row">
-                <div class="col-md-6 d-flex flex-column" style="height: 27px;" >
+                <div class="col-md-6 d-flex flex-column caliper-nota-box" style="height: 27px;" >
                         <p class="mt-auto mb-0" style="font-size: 12px;"> Volver a la página <a href="#" id="linkTab1" style="text-decoration: underline; color: blue;">Procesa Inventario</a>. </p>
                         <script>
                             document.getElementById("linkTab1").addEventListener("click", function (e) {
@@ -812,7 +823,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row caliper-formula-row">
                     <!-- Area de escritura de Calculadora del Modelo de Sitio -->
                     <div class="col-md-6">
                         <label for="Escribe_Formula">
@@ -1438,6 +1449,30 @@ Reportes Reales (zip)</button>
         </div>
     </div> <!-- FIN Segundo Pop-up Modo Aprendiz -->
     <?php endif; ?>
+
+    <!-- Barra de navegación inferior fija exclusiva para celular (oculta en escritorio) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación rápida móvil">
+        <button type="button" class="mobile-bottom-nav-item mobile-tab-active" data-tab="tab1" onclick="openTab('tab1')">
+            <i class="fas fa-tree" aria-hidden="true"></i>
+            <span>Inventario</span>
+        </button>
+        <button type="button" class="mobile-bottom-nav-item" data-tab="tab9" onclick="openTab('tab9')">
+            <i class="fas fa-file-alt" aria-hidden="true"></i>
+            <span>Resultados</span>
+        </button>
+        <button type="button" class="mobile-bottom-nav-item" data-tab="tab2" onclick="openTab('tab2')">
+            <i class="fas fa-ruler-vertical" aria-hidden="true"></i>
+            <span>Altura</span>
+        </button>
+        <button type="button" class="mobile-bottom-nav-item" data-tab="tab3" onclick="openTab('tab3')">
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+            <span>Sitio</span>
+        </button>
+        <button type="button" id="mobileBottomMenuBtn" class="mobile-bottom-nav-item" aria-label="Abrir menú completo">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+            <span>Menú</span>
+        </button>
+    </nav>
 
 </body>
 

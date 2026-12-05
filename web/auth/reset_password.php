@@ -20,6 +20,37 @@
             cursor: pointer;
             transform: translateY(-50%);
         }
+        @media (max-width: 767.98px) {
+            section.vh-100 {
+                min-height: 100vh;
+                min-height: 100dvh;
+                height: auto !important;
+            }
+            section.vh-100 > .container {
+                padding-top: 1.25rem !important;
+                padding-bottom: 1.25rem !important;
+                height: auto !important;
+            }
+            .card-body.p-5 {
+                padding: 1.5rem 1.25rem !important;
+            }
+            h3.mb-5 {
+                margin-bottom: 1.5rem !important;
+                font-size: 1.35rem;
+            }
+            .form-control {
+                font-size: 16px !important;
+            }
+            .toggle-password {
+                padding: 10px;
+                right: 4px;
+            }
+            button[type="submit"] {
+                min-height: 48px;
+                white-space: normal;
+                line-height: 1.3;
+            }
+        }
     </style>
 </head>
 <body>

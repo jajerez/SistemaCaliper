@@ -430,6 +430,10 @@ function enviarFormulario() {
   // Mostrar la primera pestaña por defecto
 
   window.openTab = function (tabId) {
+    if (typeof window.syncMobileNavForTab === "function") {
+      window.syncMobileNavForTab(tabId);
+    }
+
     // Mostrar todas las pestañas temporalmente
     $(".content").css("display", "block");
 

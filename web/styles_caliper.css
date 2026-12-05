@@ -470,4 +470,894 @@ table.dataTable > tbody > tr.child span.dtr-data {
     }
 }
 
+/* ========================================================================= */
+/* Elementos exclusivos para móvil (OCULTOS EN ESCRITORIO >= 768px)          */
+/* ========================================================================= */
+.mobile-section-label,
+.mobile-nav-backdrop,
+.mobile-drawer-header,
+.mobile-bottom-nav {
+    display: none;
+}
+
+.mobile-nav-icon {
+    display: none !important;
+}
+
+/* ========================================================================= */
+/* Responsive Celular (<= 767.98px) — Escritorio permanece 100% igual        */
+/* ========================================================================= */
+@media (max-width: 767.98px) {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        background-color: #f4f7f4;
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body.mobile-menu-open {
+        overflow: hidden;
+        touch-action: none;
+    }
+
+    /* ----- 1. Barra superior fija y amigable para celular ----- */
+    .caliper-header-spacer {
+        display: none !important;
+    }
+
+    .caliper-header-row {
+        position: sticky;
+        top: 0;
+        z-index: 1035;
+        margin: 0 !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .caliper-navbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px;
+        padding: 8px 12px !important;
+        min-height: 56px;
+    }
+
+    .caliper-navbar-logo {
+        float: none !important;
+        height: 34px;
+        width: auto;
+        max-width: 108px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .mobile-section-label {
+        display: inline-block;
+        flex: 1 1 auto;
+        min-width: 0;
+        color: #ffd700;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 215, 0, 0.25);
+        border-radius: 999px;
+        padding: 4px 10px;
+    }
+
+    .caliper-navbar .navbar-toggler {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
+    }
+
+    .caliper-navbar .navbar-toggler:focus {
+        box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.55);
+    }
+
+    /* ----- 2. Menú lateral deslizable (Off-Canvas Drawer) ----- */
+    .mobile-nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        z-index: 1045;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .mobile-nav-backdrop.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    #navbarNavDropdown.navbar-collapse {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(84vw, 320px);
+        height: 100vh;
+        height: 100dvh;
+        background: linear-gradient(180deg, #004600 0%, #002b00 100%);
+        z-index: 1050;
+        padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)) 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35);
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+    }
+
+    #navbarNavDropdown.navbar-collapse.mobile-drawer-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mobile-drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        background-color: rgba(0, 0, 0, 0.18);
+        flex-shrink: 0;
+    }
+
+    .mobile-drawer-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .mobile-drawer-title {
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+    }
+
+    .mobile-drawer-user {
+        color: #ffd700;
+        font-size: 0.82rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mobile-drawer-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-size: 1.6rem;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .mobile-drawer-close:active {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    #navbarNavDropdown .navbar-nav {
+        padding: 10px 12px;
+        gap: 4px;
+        width: 100%;
+    }
+
+    #navbarNavDropdown .nav-item {
+        width: 100%;
+    }
+
+    #navbarNavDropdown .nav-link {
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 10px 14px !important;
+        border-radius: 10px;
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92) !important;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    #navbarNavDropdown .nav-link.mobile-tab-active {
+        background-color: rgba(255, 215, 0, 0.16);
+        color: #ffd700 !important;
+        font-weight: 700;
+        box-shadow: inset 3px 0 0 #ffd700;
+    }
+
+    #navbarNavDropdown .nav-link:active {
+        background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .mobile-nav-icon {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        font-size: 1rem;
+        flex-shrink: 0;
+        opacity: 0.92;
+    }
+
+    /* Sección de Autenticación expandida y fácil de tocar dentro del cajón */
+    #navbarNavDropdown .caliper-auth-item {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    #navbarNavDropdown .caliper-auth-item > .nav-link.dropdown-toggle {
+        min-height: 32px;
+        padding: 4px 14px 6px !important;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: rgba(255, 255, 255, 0.65) !important;
+        pointer-events: none;
+    }
+
+    #navbarNavDropdown .caliper-auth-item > .nav-link.dropdown-toggle::after {
+        display: none !important;
+    }
+
+    #navbarNavDropdown .caliper-auth-item .dropdown-menu {
+        display: flex !important;
+        flex-direction: column;
+        gap: 8px;
+        position: static !important;
+        float: none !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 4px 0 0 0 !important;
+        margin: 0 !important;
+    }
+
+    #navbarNavDropdown .caliper-auth-item .dropdown-divider {
+        display: none;
+    }
+
+    #navbarNavDropdown .caliper-auth-item .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff !important;
+        font-weight: 600;
+        font-size: 0.94rem;
+    }
+
+    #navbarNavDropdown .caliper-auth-item .dropdown-item:active,
+    #navbarNavDropdown .caliper-auth-item .dropdown-item:hover {
+        background-color: rgba(255, 215, 0, 0.22);
+        color: #ffd700 !important;
+    }
+
+    /* ----- 3. Barra inferior rápida fija (Thumb-Zone Navigation) ----- */
+    .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1030;
+        background-color: #ffffff;
+        border-top: 1px solid #d5e2d5;
+        box-shadow: 0 -2px 12px rgba(0, 40, 0, 0.1);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        justify-content: space-around;
+        align-items: stretch;
+    }
+
+    .mobile-bottom-nav-item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 52px;
+        padding: 4px 2px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #4b5d4b;
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.1;
+        cursor: pointer;
+        position: relative;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mobile-bottom-nav-item i {
+        font-size: 1.12rem;
+    }
+
+    .mobile-bottom-nav-item.mobile-tab-active {
+        color: #004600;
+        background-color: #e9f5ea;
+    }
+
+    .mobile-bottom-nav-item.mobile-tab-active::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 22%;
+        right: 22%;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background-color: #004600;
+    }
+
+    .mobile-bottom-nav-item:active {
+        background-color: #dcecdc;
+    }
+
+    /* ----- 4. Footer no tapa el contenido ni la barra inferior ----- */
+    .footer-custom {
+        position: static !important;
+        height: auto !important;
+        line-height: 1.4 !important;
+        padding: 10px 12px !important;
+        margin-top: 16px;
+        font-size: 0.78rem;
+    }
+
+    .footer-custom p {
+        margin: 0;
+    }
+
+    /* ----- 5. Caja compacta de Usuario / Número de Proceso ----- */
+    .caliper-process-bar {
+        width: auto !important;
+        max-width: calc(100% - 16px) !important;
+        margin: 10px 8px 8px !important;
+        padding: 10px 12px !important;
+        border-radius: 12px !important;
+        background-color: #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    .caliper-process-row {
+        display: grid !important;
+        grid-template-columns: auto 1fr 44px;
+        gap: 6px 8px;
+        align-items: center;
+    }
+
+    .caliper-process-title {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .caliper-process-title label {
+        margin: 0;
+        display: block;
+    }
+
+    .caliper-process-title h5 {
+        font-size: 0.94rem;
+        line-height: 1.3;
+        margin: 0 0 2px 0;
+        color: #004600;
+        font-weight: 700;
+    }
+
+    .caliper-process-label {
+        width: auto;
+    }
+
+    .caliper-process-label h5 {
+        font-size: 0.88rem;
+        margin: 0;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    .caliper-process-input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .caliper-process-input #numero_proceso_display {
+        height: 40px;
+        min-height: 40px;
+        font-size: 0.9rem !important;
+        padding: 6px 10px;
+        font-weight: 600;
+        background-color: #f4f7f4;
+    }
+
+    .caliper-process-copy {
+        width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .caliper-process-copy .input-group-addon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background-color: #fef9e7;
+        border: 1px solid #e5d283;
+        cursor: pointer;
+    }
+
+    .caliper-process-copy .fas.fa-clipboard-check {
+        font-size: 22px !important;
+        color: #b7950b !important;
+    }
+
+    /* ----- 6. Contenedores generales y tipografía táctil ----- */
+    form#miFormulario > .container {
+        padding-left: 8px;
+        padding-right: 8px;
+        max-width: 100%;
+    }
+
+    .content {
+        background-color: #ffffff;
+        padding: 14px 12px;
+        border-radius: 12px;
+        border: 1px solid #d5dfd5;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        margin-bottom: 12px;
+    }
+
+    .content h3 {
+        font-size: 1.2rem;
+    }
+
+    .content h4 {
+        font-size: 1.08rem;
+    }
+
+    .content h5 {
+        font-size: 0.98rem;
+        line-height: 1.35;
+    }
+
+    .content p {
+        font-size: 0.92rem;
+        line-height: 1.45;
+    }
+
+    /* Evita zoom automático en iOS Safari al enfocar campos */
+    .content input[type="text"],
+    .content input[type="number"],
+    .content input[type="email"],
+    .content input[type="password"],
+    .content select,
+    .content textarea {
+        font-size: 16px !important;
+        border-radius: 8px;
+    }
+
+    .content input[type="text"],
+    .content input[type="number"],
+    .content select {
+        min-height: 44px;
+    }
+
+    /* Corregir alineación derecha heredada de escritorio en etiquetas */
+    #tab1 [style*="text-align: right"],
+    #tab2 [style*="text-align: right"],
+    #tab3 [style*="text-align: right"] {
+        text-align: left !important;
+    }
+
+    #tab1 label,
+    #tab2 label,
+    #tab3 label {
+        margin-top: 6px;
+        margin-bottom: 4px;
+        font-size: 0.92rem;
+    }
+
+    .caliper-nota-box {
+        height: auto !important;
+        margin: 4px 0 10px 0 !important;
+    }
+
+    /* ----- 7. Tab 1: Rangos de Validación en grilla compacta de 3 columnas ----- */
+    .caliper-rangos-section .caliper-rango-spacer {
+        display: none !important;
+    }
+
+    .caliper-rangos-section .caliper-rango-header,
+    .caliper-rangos-section .caliper-rango-row {
+        display: grid !important;
+        grid-template-columns: 1fr 78px 78px;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .caliper-rangos-section .caliper-rango-header h5 {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .caliper-rangos-section .caliper-rango-row label {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+        line-height: 1.25;
+    }
+
+    .caliper-rangos-section .caliper-rango-row input[type="number"] {
+        text-align: center;
+        padding: 6px;
+        min-height: 42px;
+    }
+
+    /* ----- 8. Tab 1: Gráficos a generar ----- */
+    .caliper-graficos-section {
+        margin-top: 14px;
+    }
+
+    .caliper-graficos-dibujar {
+        display: none !important;
+    }
+
+    .caliper-grafico-row {
+        background-color: #f7faf7;
+        border: 1px solid #dde8dd;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        gap: 6px;
+    }
+
+    .caliper-grafico-row p {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .caliper-radio-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 2px;
+    }
+
+    .caliper-radio-group label {
+        margin: 0 !important;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .caliper-radio-group input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+        accent-color: #004600;
+        cursor: pointer;
+    }
+
+    /* ----- 9. Acordeones (corrige recorte de texto en títulos largos) ----- */
+    .accordion-button {
+        height: auto !important;
+        min-height: 48px !important;
+        padding: 10px 14px !important;
+        font-size: 0.9rem !important;
+        line-height: 1.35 !important;
+        text-align: left;
+    }
+
+    .accordion-body {
+        padding: 12px 10px;
+    }
+
+    .accordion-body .btn,
+    .accordion-body .custom-file-label {
+        width: 100%;
+        height: auto !important;
+        min-height: 44px;
+        padding: 8px 12px;
+        line-height: 1.3;
+        margin-bottom: 10px;
+    }
+
+    /* ----- 10. Selector de archivos Excel en Tab 1 ----- */
+    #tab1 .file-input-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+    #tab1 .custom-file-label {
+        width: 100%;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 8px;
+        margin: 0 !important;
+    }
+
+    #tab1 .file-name-display {
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        font-size: 0.85rem;
+        line-height: 1.35;
+        padding: 8px 10px;
+        border-radius: 8px;
+    }
+
+    /* ----- 11. Botones principales en Tab 1 ----- */
+    .caliper-actions-row .caliper-dash-label {
+        display: none !important;
+    }
+
+    #procesarBtn,
+    #resultaBtn {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: normal;
+        border-radius: 10px;
+    }
+
+    .caliper-actions-logo {
+        text-align: center !important;
+        margin-top: 6px;
+    }
+
+    .caliper-actions-logo img {
+        max-width: 130px !important;
+    }
+
+    /* ----- 12. Tab 3: Calculadora de Índice de Sitio ----- */
+    .caliper-formula-row {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .caliper-formula-row > div:nth-child(1) { order: 1; }
+    .caliper-formula-row > div:nth-child(3) { order: 2; margin-bottom: 10px; }
+    .caliper-formula-row > div:nth-child(2) { order: 3; }
+    .caliper-formula-row > div:nth-child(4) { order: 4; margin-bottom: 8px; }
+
+    #tab3 .calculator-buttons .col-md-12 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+    #tab3 .calculator-buttons .btn {
+        min-height: 44px;
+        width: 100%;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 6px 4px;
+        border-radius: 8px;
+    }
+
+    #tab3 #validarModelo {
+        width: 100%;
+        min-height: 48px;
+        margin-bottom: 10px;
+        font-weight: 600;
+        border-radius: 10px;
+    }
+
+    #tab3 .form-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 18px;
+        min-height: 40px;
+    }
+
+    #tab3 .form-check-input {
+        width: 20px;
+        height: 20px;
+        margin-top: 0;
+    }
+
+    #formattedFunction,
+    #formattedFunctionAltura {
+        overflow-x: auto;
+        max-width: 100%;
+        padding: 6px 0;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #tab3 canvas {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    #tab3 #instrucciónes {
+        height: auto !important;
+        max-height: 55vh;
+    }
+
+    /* ----- 13. Tabs 5, 6 y 7 (Acerca de + Mapa iframe) ----- */
+    #tab5,
+    #tab6,
+    #tab7 {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+
+    #tab5 a,
+    #tab6 a,
+    #tab7 a {
+        overflow-wrap: anywhere;
+    }
+
+    #tab7 img {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    #tab7 iframe {
+        width: 100% !important;
+        height: 62vh !important;
+        min-height: 360px;
+        max-height: 520px;
+        border: 0;
+        border-radius: 8px;
+        display: block;
+    }
+
+    /* ----- 14. Tab 9: Ajustes táctiles adicionales ----- */
+    #tab9 .caliper-download-btn {
+        width: 42px;
+        height: 42px;
+    }
+
+    #tab9 img.float-start {
+        max-width: 140px;
+        height: auto;
+        margin-top: 10px;
+    }
+
+    /* ----- 15. Pop-ups de bienvenida con scroll y botones táctiles ----- */
+    #modeSelectionPopup,
+    #demoDownloadPopup {
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 56px 16px 32px !important;
+        z-index: 1060 !important;
+    }
+
+    #modeSelectionPopup > div,
+    #demoDownloadPopup > div {
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: 24px;
+    }
+
+    #modeSelectionPopup > div > span[onclick],
+    #demoDownloadPopup > div > span[onclick] {
+        position: fixed !important;
+        top: 10px !important;
+        right: 12px !important;
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.18);
+        font-size: 28px !important;
+        line-height: 1;
+        z-index: 1065;
+    }
+
+    #modeSelectionPopup h2,
+    #demoDownloadPopup h2 {
+        font-size: 1.25rem;
+        line-height: 1.3;
+        margin-bottom: 12px;
+    }
+
+    #modeSelectionPopup h3,
+    #demoDownloadPopup h3 {
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+    }
+
+    #modeSelectionPopup a,
+    #demoDownloadPopup a {
+        display: block;
+        width: 100%;
+        text-decoration: none;
+    }
+
+    #modeSelectionPopup .btn,
+    #demoDownloadPopup .btn {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        margin: 0 0 10px 0 !important;
+        font-size: 0.95rem;
+        white-space: normal;
+        line-height: 1.3;
+        border-radius: 10px;
+    }
+
+    #modeSelectionPopup .logo-container {
+        display: flex;
+        justify-content: center;
+        margin: 14px auto 0 !important;
+        width: 100%;
+    }
+
+    #demoDownloadPopup img.float-start {
+        float: none !important;
+        display: block;
+        margin: 14px auto 0;
+        max-width: 150px;
+        height: auto;
+    }
+
+    /* SweetAlert cómodo en pantalla angosta */
+    .swal-modal {
+        width: calc(100% - 28px) !important;
+        max-width: 420px;
+    }
+}
+
 /**20240622171844*/
