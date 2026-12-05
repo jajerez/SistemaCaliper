@@ -487,8 +487,14 @@ function enviarFormulario() {
 
           // Destruir cualquier instancia existente de DataTables antes de inicializarla
 
-          // Iniciar DataTables después de cargar los datos dinámicamente
-          $("#table_id").DataTable({
+          // Iniciar DataTables responsivo después de cargar los datos dinámicamente
+          var dtResultados = $("#table_id").DataTable({
+            responsive: {
+              details: {
+                type: "inline",
+              },
+            },
+            autoWidth: false,
             language: {
               url: "https://cdn.datatables.net/plug-ins/1.10.15/i18n/Spanish.json",
             },
@@ -497,7 +503,19 @@ function enviarFormulario() {
               [10, 20, 50, "Todos"],
             ],
             order: [[0, "desc"]],
+            columnDefs: [
+              { responsivePriority: 1, targets: [1, 4] },
+              { responsivePriority: 2, targets: [3] },
+              { responsivePriority: 3, targets: [2] },
+              { responsivePriority: 4, targets: [0] },
+              { orderable: false, searchable: false, targets: [4] },
+              { className: "dt-center", targets: [0, 4] },
+            ],
           });
+          dtResultados.columns.adjust();
+          if (dtResultados.responsive) {
+            dtResultados.responsive.recalc();
+          }
           ocultarSpinner();
         },
         error: function () {

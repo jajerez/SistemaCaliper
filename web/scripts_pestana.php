@@ -63,11 +63,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['directoryPath'])) {
 
                         $nombreBase   = (string) pathinfo($archivo, PATHINFO_FILENAME);
                         $ultimosCuatro = substr($nombreBase, -4);
+                        $badgeClase = 'caliper-badge-ok';
                         if ($ext === 'zip') {
                             if ($ultimosCuatro === '_SV_') {
                                 $estado = 'Validacion con observaciones';
+                                $badgeClase = 'caliper-badge-warn';
                             } elseif (strpos($nombreBase, '_inprocess') !== false) {
                                 $estado = 'En proceso';
+                                $badgeClase = 'caliper-badge-proc';
                             } else {
                                 $estado = 'Validacion Correcta';
                             }
@@ -82,14 +85,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['directoryPath'])) {
 
                         $output .= '<tr>';
                         $output .= '<th scope="row">' . $num . '</th>';
-                        $output .= '<td>' . $safeNombre . '</td>';
-                        $output .= '<td data-order="' . $safeOrder . '">' . $safeFecha . '</td>';
-                        $output .= '<td>' . $safeEstado . '</td>';
+                        $output .= '<td class="caliper-file-cell">' . $safeNombre . '</td>';
+                        $output .= '<td data-order="' . $safeOrder . '" class="caliper-date-cell">' . $safeFecha . '</td>';
+                        $output .= '<td><span class="caliper-status-badge ' . $badgeClase . '">' . $safeEstado . '</span></td>';
 
                         if (strpos($nombreBase, '_inprocess') === false) {
                             $href = 'Reportes/' . rawurlencode($subcarpeta) . '/' . rawurlencode($archivo);
                             $safeDownload = htmlspecialchars($archivo, ENT_QUOTES, 'UTF-8');
-                            $output .= '<td><a title="Descargar Archivo" href="' . $href . '" download="' . $safeDownload . '"><span class="fas fa-download" aria-hidden="true" style="color: blue; font-size:18px;text-align:center;"></span></a></td>';
+                            $output .= '<td><a class="caliper-download-btn" title="Descargar Archivo" href="' . $href . '" download="' . $safeDownload . '"><span class="fas fa-download" aria-hidden="true"></span></a></td>';
                         } else {
                             $output .= '<td></td>';
                         }

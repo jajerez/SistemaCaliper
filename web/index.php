@@ -29,6 +29,7 @@
     <!-- CSS Plugins -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.4/css/jquery.dataTables.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
     <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.css"> 
 
@@ -1227,35 +1228,32 @@
                     </div>
                 </div>
 
-                <div class="row"> <!-- Título de procesos realizados -->
-                    <div class="col-md-8">
-                        <h3 class="panel-title">Procesos Realizados</h3>
-                    </div>
-                        <div class="col-md-4" style="overflow: hidden;  text-align: right;">
-                            <button id="ActualizaBtn" class="btn custom-btn" style="width: 195px;">Actualizar  Resultados
-                            </button>
-                        </div>  
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"> <!-- Título de procesos realizados -->
+                    <h3 class="panel-title mb-0">Procesos Realizados</h3>
+                    <button id="ActualizaBtn" type="button" class="btn custom-btn caliper-refresh-btn">Actualizar Resultados</button>
                 </div>
                 <hr style="border: 1px solid #ccc; margin: 10px 0;">
 
                 <div class="row">
                     <!-- Línea de encabezados de procesos realizados -->
-                    <div class="col-md-12">
+                    <div class="col-12">
                         <div class="panel-body">
-                            <table id="table_id" class="display">
-                                <thead>
-                                    <tr>
-                                        <th width="5%">ID</th>
-                                        <th width="40%">Nombre del Archivo</th>
-                                        <th width="15%">Fecha de carga</th>
-                                        <th width="40%">Estado</th>
-                                        <th width="13%">Descargar</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tab9-content">
-                                    <!-- El contenido se cargará aquí dinámicamente -->
-                                </tbody>
-                            </table>
+                            <div class="table-responsive caliper-results-table">
+                                <table id="table_id" class="display responsive table table-striped table-hover" style="width:100%;">
+                                    <thead>
+                                        <tr>
+                                            <th data-priority="4" style="width:7%;">ID</th>
+                                            <th data-priority="1" style="width:41%;">Nombre del Archivo</th>
+                                            <th data-priority="3" style="width:18%;">Fecha de carga</th>
+                                            <th data-priority="2" style="width:22%;">Estado</th>
+                                            <th data-priority="1" style="width:12%;">Descargar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tab9-content">
+                                        <!-- El contenido se cargará aquí dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1284,6 +1282,7 @@
 
     <!-- Scripts java -->
     <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.js"></script>
+    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
 
     <!-- Scripts PHP -->
     <?php if (!isset($_SESSION['username'])) : ?>
