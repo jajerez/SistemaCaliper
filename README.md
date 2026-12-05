@@ -10,6 +10,11 @@ Plataforma web de validación, procesamiento forestal y generación de reportes 
 flowchart TD
     User(["Usuario en Navegador"])
     Dev(["Desarrollador (PC Windows)"])
+    Mobile(["Desarrollador en Celular (Termius + Tailscale)"])
+
+    subgraph VPN ["Red Privada VPN (Tailscale · WireGuard)"]
+        TS["Túnel Tailscale (tailscale0 · 100.x.y.z)\nSSH llave ED25519 sin puertos extra"]
+    end
 
     subgraph CICD ["Despliegue Automático (GitHub Actions)"]
         Repo["GitHub Repo: jajerez/SistemaCaliper"]
@@ -17,6 +22,7 @@ flowchart TD
     end
 
     subgraph Linux ["Servidor Linux (srv017027 · 84.16.229.75)"]
+        AgyWS["Workspace Aislado (~/workspace-agy)\ntmux + Antigravity CLI (agy)"]
         Apache["Apache2 HTTPS (:443)\nahusa.cl"]
         Web["1. Sistema Web (PHP/JS)\n/var/www/html/SistemaCaliper/"]
         Bash["2. Bash Lanzador\n/Openfields/bash/ejecuta_validador_jaime.sh"]
@@ -34,6 +40,11 @@ flowchart TD
     end
 
     Dev -->|"git push origin main"| Repo
+    Mobile -->|"VPN WireGuard"| TS
+    Dev -.->|"SSH privado opcional"| TS
+    TS -->|"SSH :22 (solo interfaz tailscale0)"| AgyWS
+    AgyWS -->|"git push aprobado (gh auth)"| Repo
+
     Repo --> GHA
     GHA -->|"SSH + rsync (web/, bash/, colas/)\n+ reinicio limpio Celery"| Linux
 
@@ -94,6 +105,7 @@ El sistema incorpora protecciones propias sin servicios externos de pago (detall
 - **CAPTCHA SVG gratuito + Honeypot + Rate Limiting (`web/auth/security.php` y `web/auth/captcha.php`):** activos en `register.php`, `login.php` y `forgot_password.php`, más límites por IP en `guardar_datos2.php`, `uploadCapas.php` y `indice_sitio_dao.php`.
 - **Sesiones endurecidas:** cookies `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS y `session_regenerate_id(true)` al autenticar, confirmar cuenta o cambiar contraseña.
 - **Parches críticos aplicados:** bloqueo de RCE en `CapasUploaded/uploadCapas.php` (extensión `.geojson` forzada + `.htaccess` anti-PHP), prevención de inyección de comandos en `guardar_datos2.php` (`escapeshellarg()` + validación de planillas) y mitigación de Path Traversal/XSS en `scripts_pestana.php` (confinado a `Reportes/`).
+- **Acceso remoto seguro vía VPN Tailscale:** la administración y desarrollo móvil (`Termius` + `tmux` + `Antigravity CLI agy`) se realiza sobre el túnel cifrado WireGuard **`tailscale0`** (`100.x.y.z`, regla UFW dedicada) trabajando en un workspace aislado (`~/workspace-agy`) que despliega únicamente mediante `git push` → GitHub Actions.
 
 ---
 

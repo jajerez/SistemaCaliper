@@ -9,6 +9,7 @@
 | **Python Cola (Encolador)** | `colas/enqueue_task_caliper.py` | `/Openfields/colas/enqueue_task_caliper.py` | `/usr/local/bin/python3.9` -> encola en Redis (`localhost:6379/0`) |
 | **Python Ejecutor (Worker)** | `colas/Calyper_Valida_v4_cola.py` | `/Openfields/colas/Calyper_Valida_v4_cola.py` | `systemd`: `celery.service` + monitor `flower.service` (`127.0.0.1:5555`) |
 | **Motor de Correo** | `web/auth/mailer.php` | `/var/www/html/SistemaCaliper/auth/mailer.php` | `MAIL_DRIVER=apps_script` (HTTPS 443 vía Google Apps Script) o `smtp` (`PHPMailer`) |
+| **Acceso Remoto VPN** | *(n/a)* | `~/workspace-agy/` + interfaz `tailscale0` | **Tailscale (WireGuard)** + SSH llave `ED25519` + `tmux` + Antigravity CLI (`agy`) |
 | **Respaldo systemd** | `systemd/` | `/etc/systemd/system/{celery,flower}.service` | Referencia (no se sobrescribe por CI/CD) |
 
 ### Flujo de ejecución completo
