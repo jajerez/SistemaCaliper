@@ -87,6 +87,16 @@ flowchart LR
 
 ---
 
+## Seguridad, CAPTCHA y Hardening
+
+El sistema incorpora protecciones propias sin servicios externos de pago (detalle completo en [SEGURIDAD_Y_CAMBIOS.md](./SEGURIDAD_Y_CAMBIOS.md)):
+
+- **CAPTCHA SVG gratuito + Honeypot + Rate Limiting (`web/auth/security.php` y `web/auth/captcha.php`):** activos en `register.php`, `login.php` y `forgot_password.php`, más límites por IP en `guardar_datos2.php`, `uploadCapas.php` y `indice_sitio_dao.php`.
+- **Sesiones endurecidas:** cookies `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS y `session_regenerate_id(true)` al autenticar, confirmar cuenta o cambiar contraseña.
+- **Parches críticos aplicados:** bloqueo de RCE en `CapasUploaded/uploadCapas.php` (extensión `.geojson` forzada + `.htaccess` anti-PHP), prevención de inyección de comandos en `guardar_datos2.php` (`escapeshellarg()` + validación de planillas) y mitigación de Path Traversal/XSS en `scripts_pestana.php` (confinado a `Reportes/`).
+
+---
+
 ## Estructura del Repositorio
 
 | Carpeta | Qué contiene | Destino en Linux |
@@ -177,4 +187,4 @@ ls -lt /Openfields/bash/log/ | head -n 10
 # ssh -L 5555:127.0.0.1:5555 servidor-jjerez  ->  http://localhost:5555
 ```
 
-Para detalles extendidos, consulta [MANUAL_DESPLIEGUE_CALIPER.md](./MANUAL_DESPLIEGUE_CALIPER.md).
+Para detalles extendidos de despliegue y seguridad, consulta [MANUAL_DESPLIEGUE_CALIPER.md](./MANUAL_DESPLIEGUE_CALIPER.md) y [SEGURIDAD_Y_CAMBIOS.md](./SEGURIDAD_Y_CAMBIOS.md).

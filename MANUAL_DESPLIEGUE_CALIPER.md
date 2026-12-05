@@ -87,6 +87,8 @@ openssl rand -hex 32
 
 *(El mismo Web App de Google Apps Script también es reutilizado por `/home/jjerez/auditoria/enviar_alerta.py` con credenciales separadas en `/root/.auditoria_mail.env` `chmod 600` para enviar alertas diarias de seguridad del servidor `srv017027`.)*
 
+Para el detalle completo de CAPTCHA, rate limiting y parches de seguridad aplicados al código fuente, consultar [SEGURIDAD_Y_CAMBIOS.md](./SEGURIDAD_Y_CAMBIOS.md).
+
 ---
 
 ## 4. Cómo desplegar cambios de ahora en adelante (3 comandos)
