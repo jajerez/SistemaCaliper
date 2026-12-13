@@ -44,7 +44,7 @@
     <!-- Tema Modular OpenFields Moderno (cargado solo para usuarios autenticados) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="themes/openfields-modern.css?v=<?php echo filemtime(__DIR__ . '/themes/openfields-modern.css'); ?>">
     <?php endif; ?>
 
