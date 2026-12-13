@@ -1,0 +1,1292 @@
+/* ============================================================================
+ * OPENFIELDS MODERN THEME (Referencia visual: SGUR-PMOC / pmoc.ahusa.cl)
+ * ----------------------------------------------------------------------------
+ * Paleta y geometría idénticas a SGUR-PMOC (Tailwind Emerald + Slate):
+ *   - Sidebar fijo:     emerald-950 (#022c22) / activo emerald-700 (#047857)
+ *   - Fondo canvas:     slate-50 (#f8fafc)
+ *   - Tarjetas:         #ffffff con borde slate-200 (#e2e8f0) y radius 12px
+ *   - Tipografía:       Inter
+ *
+ * CERO impacto en la vista clásica: todo aplica únicamente bajo `body.of-modern`.
+ * ============================================================================ */
+
+:root {
+  --pmoc-sidebar: #022c22;        /* emerald-950 */
+  --pmoc-sidebar-border: #064e3b; /* emerald-900 */
+  --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
+  --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #6ee7b7;
+  --pmoc-sidebar-active-bg: #047857;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
+  --pmoc-sidebar-card-border: rgba(16, 185, 129, 0.2);
+
+  --pmoc-primary: #047857;        /* emerald-700 */
+  --pmoc-primary-hover: #065f46;  /* emerald-800 */
+  --pmoc-primary-soft: #ecfdf5;   /* emerald-50 */
+  --pmoc-primary-border: #a7f3d0; /* emerald-200 */
+  --pmoc-secondary-btn: #0f172a;
+  --pmoc-secondary-btn-hover: #1e293b;
+
+  --pmoc-bg: #f8fafc;             /* slate-50 */
+  --pmoc-surface: #ffffff;
+  --pmoc-border: #e2e8f0;         /* slate-200 */
+  --pmoc-border-input: #cbd5e1;   /* slate-300 */
+  --pmoc-text: #0f172a;           /* slate-900 */
+  --pmoc-text-sub: #334155;       /* slate-700 */
+  --pmoc-muted: #64748b;          /* slate-500 */
+
+  --pmoc-sidebar-w: 244px;
+  --pmoc-topbar-h: 54px;
+  --pmoc-max-width: 1280px;
+  --pmoc-radius: 12px;
+  --pmoc-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ----------------------------------------------------------------------------
+ * PALETAS INTERCAMBIABLES EN VIVO (5 botones dentro de la Vista Moderna)
+ * ---------------------------------------------------------------------------- */
+
+/* 1. Calyper Clásico (exactamente darkgreen en menús y botones + acento dorado) */
+body.of-modern[data-of-palette='classic'] {
+  --pmoc-sidebar: darkgreen;
+  --pmoc-sidebar-border: #004600;
+  --pmoc-sidebar-hover: #004d00;
+  --pmoc-sidebar-text: rgba(255, 255, 255, 0.9);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #ffd700;
+  --pmoc-sidebar-active-bg: #004600;
+  --pmoc-sidebar-active-text: #ffd700;
+  --pmoc-sidebar-card-bg: rgba(0, 70, 0, 0.72);
+  --pmoc-sidebar-card-border: rgba(255, 215, 0, 0.28);
+  --pmoc-primary: darkgreen;
+  --pmoc-primary-hover: #004600;
+  --pmoc-primary-soft: #eef7ee;
+  --pmoc-primary-border: #b8dbb8;
+  --pmoc-secondary-btn: #004600;
+  --pmoc-secondary-btn-hover: #003300;
+  --pmoc-bg: #f6f8f6;
+}
+
+/* 2. SGUR-PMOC (Esmeralda — paleta base por defecto) */
+body.of-modern[data-of-palette='pmoc'] {
+  --pmoc-sidebar: #022c22;
+  --pmoc-sidebar-border: #064e3b;
+  --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
+  --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #6ee7b7;
+  --pmoc-sidebar-active-bg: #047857;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
+  --pmoc-sidebar-card-border: rgba(16, 185, 129, 0.2);
+  --pmoc-primary: #047857;
+  --pmoc-primary-hover: #065f46;
+  --pmoc-primary-soft: #ecfdf5;
+  --pmoc-primary-border: #a7f3d0;
+  --pmoc-secondary-btn: #0f172a;
+  --pmoc-secondary-btn-hover: #1e293b;
+  --pmoc-bg: #f8fafc;
+}
+
+/* 3. OpenFields Institucional (Verde Bosque + Acento Ámbar del logo) */
+body.of-modern[data-of-palette='openfields'] {
+  --pmoc-sidebar: #143d18;
+  --pmoc-sidebar-border: #1e5623;
+  --pmoc-sidebar-hover: rgba(46, 125, 50, 0.45);
+  --pmoc-sidebar-text: rgba(240, 249, 240, 0.88);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #f5c156;
+  --pmoc-sidebar-active-bg: #2e7d32;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(27, 94, 32, 0.55);
+  --pmoc-sidebar-card-border: rgba(232, 168, 56, 0.35);
+  --pmoc-primary: #1b5e20;
+  --pmoc-primary-hover: #124216;
+  --pmoc-primary-soft: #edf7ee;
+  --pmoc-primary-border: #c5e1c7;
+  --pmoc-secondary-btn: #c9861a;
+  --pmoc-secondary-btn-hover: #a66c10;
+  --pmoc-bg: #f5f7f4;
+}
+
+/* 4. Grafito Ejecutivo (Slate 900 + Bosque) */
+body.of-modern[data-of-palette='grafito'] {
+  --pmoc-sidebar: #0f172a;
+  --pmoc-sidebar-border: #1e293b;
+  --pmoc-sidebar-hover: #1e293b;
+  --pmoc-sidebar-text: #cbd5e1;
+  --pmoc-sidebar-title: #f8fafc;
+  --pmoc-sidebar-sub: #4ade80;
+  --pmoc-sidebar-active-bg: #15803d;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: #1e293b;
+  --pmoc-sidebar-card-border: #334155;
+  --pmoc-primary: #15803d;
+  --pmoc-primary-hover: #166534;
+  --pmoc-primary-soft: #f0fdf4;
+  --pmoc-primary-border: #bbf7d0;
+  --pmoc-secondary-btn: #334155;
+  --pmoc-secondary-btn-hover: #1e293b;
+  --pmoc-bg: #f8fafc;
+}
+
+/* 5. Claro Minimalista (Sidebar blanco limpio + acentos darkgreen) */
+body.of-modern[data-of-palette='claro'] {
+  --pmoc-sidebar: #ffffff;
+  --pmoc-sidebar-border: #e2e8f0;
+  --pmoc-sidebar-hover: #f1f5f9;
+  --pmoc-sidebar-text: #334155;
+  --pmoc-sidebar-title: #004600;
+  --pmoc-sidebar-sub: #b45309;
+  --pmoc-sidebar-active-bg: #e8f5e9;
+  --pmoc-sidebar-active-text: darkgreen;
+  --pmoc-sidebar-card-bg: #f8fafc;
+  --pmoc-sidebar-card-border: #e2e8f0;
+  --pmoc-primary: darkgreen;
+  --pmoc-primary-hover: #004600;
+  --pmoc-primary-soft: #eef7ee;
+  --pmoc-primary-border: #b8dbb8;
+  --pmoc-secondary-btn: #334155;
+  --pmoc-secondary-btn-hover: #0f172a;
+  --pmoc-bg: #f8fafc;
+}
+
+/* Ajustes finos para paleta Claro (sidebar luminoso) */
+body.of-modern[data-of-palette='claro'] .of-sb-logo-box {
+  background: #e8f5e9;
+  border-color: #b8dbb8;
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-item:hover {
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-user-name {
+  color: #0f172a;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-user-tag {
+  background: #e8f5e9;
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-classic {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-logout {
+  background: #fef2f2;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-logout:hover {
+  background: #dc2626;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+ * 1. BOTÓN TOGGLE EN MODO CLÁSICO (exclusivo usuarios autenticados)
+ * ============================================================================ */
+.of-theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 243, 208, 0.55);
+  background: rgba(4, 120, 87, 0.85);
+  color: #ffffff !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  margin-left: 8px;
+}
+
+.of-theme-toggle-btn:hover {
+  background: #059669;
+  border-color: #a7f3d0;
+  transform: translateY(-1px);
+}
+
+/* Elementos exclusivos del shell moderno ocultos en vista clásica */
+.of-only-modern,
+#ofPmocSidebar,
+#ofPmocTopbar,
+#ofPmocBackdrop {
+  display: none !important;
+}
+
+body.of-modern .of-only-modern {
+  display: inline-flex !important;
+}
+
+/* ============================================================================
+ * 2. SHELL SAAS ESTILO SGUR-PMOC (SIDEBAR EMERALD-950 + TOPBAR COMPACTO)
+ * ============================================================================ */
+body.of-modern {
+  background-color: var(--pmoc-bg) !important;
+  color: var(--pmoc-text) !important;
+  font-family: var(--pmoc-font) !important;
+  -webkit-font-smoothing: antialiased;
+  padding-left: var(--pmoc-sidebar-w) !important;
+  padding-top: var(--pmoc-topbar-h) !important;
+  padding-bottom: 36px !important;
+  overflow-x: hidden;
+}
+
+body.of-modern .caliper-header-row,
+body.of-modern .caliper-process-bar,
+body.of-modern .of-verbose-hidden {
+  display: none !important;
+}
+
+/* Sidebar fijo izquierdo (emerald-950) */
+body.of-modern #ofPmocSidebar {
+  display: flex !important;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--pmoc-sidebar-w);
+  background: var(--pmoc-sidebar);
+  color: #ecfdf5;
+  z-index: 1040;
+  border-right: 1px solid var(--pmoc-sidebar-border);
+  transition: transform 0.22s ease;
+}
+
+.of-sb-brand {
+  padding: 14px 16px 13px;
+  border-bottom: 1px solid var(--pmoc-sidebar-border);
+}
+
+.of-sb-brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.of-sb-brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.of-sb-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  width: fit-content !important;
+  max-width: 150px;
+}
+
+.of-sb-logo-img {
+  width: 112px !important;
+  height: auto !important;
+  max-height: 52px !important;
+  object-fit: contain !important;
+  display: block;
+}
+
+.of-sb-brand-texts {
+  display: flex;
+  flex-direction: column;
+  padding-left: 2px;
+}
+
+body.of-modern .of-sb-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--pmoc-sidebar-title) !important;
+  letter-spacing: 0.02em;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+body.of-modern .of-sb-subtitle {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--pmoc-sidebar-sub) !important;
+  letter-spacing: 0.03em;
+  margin: 3px 0 0 !important;
+  line-height: 1.25 !important;
+}
+
+.of-sb-close {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #a7f3d0;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.of-sb-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.of-sb-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--pmoc-sidebar-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.of-sb-item i {
+  width: 16px;
+  text-align: center;
+  font-size: 13.5px;
+  flex-shrink: 0;
+}
+
+.of-sb-item:hover {
+  background: var(--pmoc-sidebar-hover);
+  color: #ffffff;
+}
+
+.of-sb-item.of-active {
+  background: var(--pmoc-sidebar-active-bg);
+  color: var(--pmoc-sidebar-active-text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.of-sb-footer {
+  padding: 12px;
+  border-top: 1px solid var(--pmoc-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.of-sb-user-card {
+  background: var(--pmoc-sidebar-card-bg);
+  border: 1px solid var(--pmoc-sidebar-card-border);
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+.of-sb-user-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.of-sb-user-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #065f46;
+  color: #a7f3d0;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.of-sb-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.of-sb-btn-classic {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ecfdf5;
+}
+
+.of-sb-btn-classic:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.of-sb-btn-logout {
+  background: #064e3b;
+  color: #ecfdf5 !important;
+}
+
+.of-sb-btn-logout:hover {
+  background: rgba(190, 18, 60, 0.85);
+  color: #ffffff !important;
+}
+
+/* Topbar blanco compacto estilo SGUR-PMOC */
+body.of-modern #ofPmocTopbar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: fixed;
+  top: 0;
+  left: var(--pmoc-sidebar-w);
+  right: 0;
+  height: var(--pmoc-topbar-h);
+  background: #ffffff;
+  border-bottom: 1px solid var(--pmoc-border);
+  padding: 0 22px;
+  z-index: 1030;
+}
+
+.of-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.of-tb-burger {
+  display: none;
+  border: 1px solid var(--pmoc-border);
+  background: #ffffff;
+  color: var(--pmoc-text);
+  border-radius: 8px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.of-tb-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--pmoc-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.of-tb-sub {
+  font-size: 11.5px;
+  color: var(--pmoc-muted);
+  margin: 1px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.of-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.of-tb-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--pmoc-primary-soft);
+  border: 1px solid var(--pmoc-primary-border);
+  color: #065f46;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.of-tb-copy-btn {
+  border: none;
+  background: transparent;
+  color: #047857;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+.of-tb-copy-btn:hover {
+  background: rgba(4, 120, 87, 0.14);
+}
+
+.of-tb-classic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--pmoc-border-input);
+  background: #ffffff;
+  color: var(--pmoc-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.of-tb-classic-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Selector compacto de 5 paletas de colores */
+.of-palette-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid var(--pmoc-border);
+  border-radius: 999px;
+  padding: 3px 5px;
+}
+
+.of-palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pmoc-text-sub);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.of-palette-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.of-palette-btn.of-pal-active {
+  background: #ffffff;
+  border-color: var(--pmoc-primary);
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.of-pal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Selector compacto dentro del sidebar en móvil */
+.of-sb-palettes {
+  display: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 12px 0;
+}
+
+@media (max-width: 1180px) {
+  .of-tb-right .of-palette-btn span:not(.of-pal-dot) {
+    display: none;
+  }
+  .of-tb-right .of-palette-btn {
+    padding: 4px 5px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .of-tb-right .of-palette-bar {
+    display: none;
+  }
+  body.of-modern .of-sb-palettes {
+    display: flex;
+  }
+  .of-sb-palettes .of-palette-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--pmoc-sidebar-text);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .of-sb-palettes .of-palette-btn.of-pal-active {
+    background: #ffffff;
+    color: #0f172a;
+  }
+}
+
+/* ============================================================================
+ * 3. CONTENIDO ALINEADO CERCA DEL SIDEBAR Y COMPACTO (1 PANTALLA)
+ * ============================================================================ */
+body.of-modern form#miFormulario {
+  padding: 14px 20px 10px 20px !important;
+}
+
+/* Pegado limpio al sidebar (no flotando lejos al centro en monitores anchos) */
+body.of-modern form#miFormulario > .container {
+  max-width: var(--pmoc-max-width) !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+body.of-modern .content.active {
+  background: var(--pmoc-surface) !important;
+  border: 1px solid var(--pmoc-border) !important;
+  border-radius: var(--pmoc-radius) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  padding: 16px 22px !important;
+  margin-bottom: 12px !important;
+}
+
+/* Restaurar gutter horizontal limpio para alinear columnas del formulario */
+body.of-modern .content .row {
+  --bs-gutter-x: 0.9rem !important;
+  row-gap: 8px;
+  align-items: center;
+}
+
+body.of-modern h1,
+body.of-modern h2,
+body.of-modern h3,
+body.of-modern h4,
+body.of-modern h5,
+body.of-modern h6,
+body.of-modern .h1,
+body.of-modern .h2,
+body.of-modern .h3,
+body.of-modern .h4,
+body.of-modern .h5 {
+  color: var(--pmoc-text) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+
+body.of-modern .content h5 {
+  font-size: 0.88rem !important;
+  margin-bottom: 4px !important;
+  line-height: 1.3;
+}
+
+body.of-modern .content h4,
+body.of-modern .content h3 {
+  font-size: 1.05rem !important;
+  margin-bottom: 8px !important;
+}
+
+body.of-modern label,
+body.of-modern p {
+  color: var(--pmoc-text-sub);
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+
+body.of-modern .content hr {
+  border: 0 !important;
+  border-top: 1px solid var(--pmoc-border) !important;
+  margin: 11px 0 !important;
+  opacity: 1 !important;
+}
+
+/* Separador blanco interno entre filas de identificación: ultra compacto */
+body.of-modern #tab1 hr[style*='white'] {
+  border-top: none !important;
+  margin: 2px 0 !important;
+}
+
+/* Inputs y selects uniformes y proporcionados */
+body.of-modern .form-control,
+body.of-modern select.form-control,
+body.of-modern textarea.form-control {
+  border: 1px solid var(--pmoc-border-input) !important;
+  border-radius: 7px !important;
+  padding: 5px 10px !important;
+  font-size: 0.82rem !important;
+  color: var(--pmoc-text) !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.of-modern input.form-control,
+body.of-modern select.form-control {
+  height: 34px !important;
+}
+
+body.of-modern .form-control:focus,
+body.of-modern select.form-control:focus,
+body.of-modern textarea.form-control:focus {
+  border-color: var(--pmoc-primary) !important;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14) !important;
+  outline: none !important;
+}
+
+/* ============================================================================
+ * 4. ALINEACIÓN EXACTA DE SECCIONES EN #tab1 (PROCESA INVENTARIO)
+ * ============================================================================ */
+
+/* Fila 1 y Fila 2 de identificación: labels alineados consistentemente */
+body.of-modern #tab1 > .row:first-child > div[style*='text-align: right'] {
+  text-align: right !important;
+  padding-right: 8px !important;
+}
+
+body.of-modern #tab1 label[for='modallab'] {
+  font-size: 0.8rem !important;
+  color: var(--pmoc-muted) !important;
+}
+
+/* Sub-tarjetas Rangos y Gráficos perfectamente alineadas lado a lado */
+body.of-modern .caliper-rangos-section,
+body.of-modern .caliper-graficos-section {
+  background: #f8fafc;
+  border: 1px solid var(--pmoc-border);
+  border-radius: 10px;
+  padding: 12px 16px !important;
+  align-self: stretch;
+}
+
+@media (min-width: 768px) {
+  body.of-modern .caliper-rangos-section {
+    width: calc(50% - 8px) !important;
+    margin-right: 8px;
+  }
+  body.of-modern .caliper-graficos-section {
+    width: calc(50% - 8px) !important;
+    margin-left: 8px;
+  }
+}
+
+/* Grid exacto para Rangos de Validación: [Etiqueta | Min> | Max<] */
+body.of-modern .caliper-rango-spacer {
+  display: none !important;
+}
+
+body.of-modern .caliper-rango-header,
+body.of-modern .caliper-rango-row {
+  display: grid !important;
+  grid-template-columns: 1fr 86px 86px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 3px 0 !important;
+}
+
+body.of-modern .caliper-rango-header > div,
+body.of-modern .caliper-rango-row > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+body.of-modern .caliper-rango-header {
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 5px !important;
+  margin-bottom: 4px !important;
+}
+
+body.of-modern .caliper-rango-header b {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pmoc-muted);
+}
+
+body.of-modern .caliper-rango-row {
+  border-bottom: 1px solid #eef2f6;
+}
+
+body.of-modern .caliper-rango-row:last-child {
+  border-bottom: none;
+}
+
+body.of-modern .caliper-rango-row label {
+  font-size: 0.8rem !important;
+  font-weight: 500;
+  color: var(--pmoc-text) !important;
+}
+
+body.of-modern .caliper-rango-row input.form-control {
+  height: 29px !important;
+  padding: 2px 6px !important;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.8rem !important;
+}
+
+/* Grid exacto para Gráficos a Generar: [Descripción | Sí / No] */
+body.of-modern .caliper-graficos-header,
+body.of-modern .caliper-grafico-row {
+  display: grid !important;
+  grid-template-columns: 1fr 112px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 5px 0 !important;
+}
+
+body.of-modern .caliper-graficos-header > div,
+body.of-modern .caliper-grafico-row > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+body.of-modern .caliper-graficos-header {
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 5px !important;
+  margin-bottom: 4px !important;
+}
+
+body.of-modern .caliper-graficos-dibujar {
+  text-align: right !important;
+}
+
+body.of-modern .caliper-graficos-dibujar h5 {
+  font-size: 0.74rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pmoc-muted) !important;
+  margin: 0 !important;
+}
+
+body.of-modern .caliper-grafico-row {
+  border-bottom: 1px solid #eef2f6;
+}
+
+body.of-modern .caliper-grafico-row p {
+  margin: 0 !important;
+  font-size: 0.8rem !important;
+  color: var(--pmoc-text) !important;
+}
+
+body.of-modern .caliper-radio-group {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+body.of-modern input[type='radio'] {
+  accent-color: var(--pmoc-primary);
+  cursor: pointer;
+}
+
+/* Acordeón opcional dentro de Gráficos: ultra compacto */
+body.of-modern .caliper-graficos-section .accordion {
+  margin-top: 8px !important;
+}
+
+body.of-modern .caliper-graficos-section .accordion-item {
+  margin-bottom: 0 !important;
+}
+
+body.of-modern .caliper-graficos-section .accordion-button {
+  padding: 7px 12px !important;
+  font-size: 0.78rem !important;
+}
+
+/* ============================================================================
+ * 5. CARGA DE ARCHIVOS EXCEL Y BOTONES (TEXTO BLANCO NÍTIDO)
+ * ============================================================================ */
+body.of-modern #tab1 .row.mt-4 {
+  margin-top: 4px !important;
+}
+
+body.of-modern #tab1 .row.mt-4 > .container {
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+body.of-modern .file-input-container {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 9px;
+  padding: 7px 9px;
+  gap: 10px;
+  transition: all 0.18s ease;
+}
+
+body.of-modern .file-input-container:hover {
+  border-color: var(--pmoc-primary);
+  background: var(--pmoc-primary-soft);
+}
+
+/* Contraste blanco puro explícito igual que "Entrega Resultados" */
+body.of-modern label.custom-file-label {
+  background: var(--pmoc-primary) !important;
+  border: 1px solid var(--pmoc-primary) !important;
+  color: #ffffff !important;
+  border-radius: 7px !important;
+  padding: 7px 13px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: background 0.15s ease;
+}
+
+body.of-modern label.custom-file-label:hover {
+  background: var(--pmoc-primary-hover) !important;
+  border-color: var(--pmoc-primary-hover) !important;
+  color: #ffffff !important;
+}
+
+body.of-modern .file-name-display {
+  border: none !important;
+  background: transparent !important;
+  color: var(--pmoc-muted) !important;
+  font-size: 0.78rem !important;
+  padding: 4px 6px !important;
+}
+
+/* Barra final de botones de ejecución */
+body.of-modern .caliper-actions-row {
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+body.of-modern .caliper-dash-label,
+body.of-modern .caliper-actions-logo {
+  display: none !important;
+}
+
+body.of-modern .caliper-actions-row > div {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+body.of-modern .custom-btn,
+body.of-modern #procesarBtn,
+body.of-modern #ActualizaBtn,
+body.of-modern .btn-success {
+  background: var(--pmoc-primary) !important;
+  border: 1px solid var(--pmoc-primary) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.16s ease !important;
+}
+
+body.of-modern .custom-btn:hover:not(:disabled),
+body.of-modern #procesarBtn:hover:not(:disabled),
+body.of-modern #ActualizaBtn:hover,
+body.of-modern .btn-success:hover {
+  background: var(--pmoc-primary-hover) !important;
+  border-color: var(--pmoc-primary-hover) !important;
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+body.of-modern #resultaBtn {
+  background: var(--pmoc-secondary-btn) !important;
+  border: 1px solid var(--pmoc-secondary-btn) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+body.of-modern #resultaBtn:hover {
+  background: var(--pmoc-secondary-btn-hover) !important;
+  border-color: var(--pmoc-secondary-btn-hover) !important;
+  color: #ffffff !important;
+}
+
+body.of-modern #procesarBtn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+/* ============================================================================
+ * 6. ETIQUETAS DE INFORMACIÓN (ⓘ POPOVER HOVER / CLICK)
+ * ============================================================================ */
+.of-info-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  vertical-align: middle;
+  z-index: 25;
+}
+
+.of-info-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pmoc-primary-soft);
+  border: 1px solid var(--pmoc-primary-border);
+  color: #065f46;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.4;
+}
+
+.of-info-badge i {
+  color: var(--pmoc-primary);
+  font-size: 11px;
+}
+
+.of-info-badge:hover,
+.of-info-wrap.of-open .of-info-badge {
+  background: var(--pmoc-primary);
+  border-color: var(--pmoc-primary);
+  color: #ffffff;
+}
+
+.of-info-badge:hover i,
+.of-info-wrap.of-open .of-info-badge i {
+  color: #a7f3d0;
+}
+
+.of-info-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 330px;
+  max-width: 84vw;
+  background: #ffffff;
+  border: 1px solid var(--pmoc-border);
+  border-top: 3px solid var(--pmoc-primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  color: var(--pmoc-text-sub);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  z-index: 1060;
+}
+
+.of-info-popover strong {
+  color: var(--pmoc-text);
+}
+
+.of-info-popover a {
+  color: var(--pmoc-primary) !important;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.of-info-wrap:hover .of-info-popover,
+.of-info-wrap:focus-within .of-info-popover,
+.of-info-wrap.of-open .of-info-popover {
+  display: block;
+}
+
+/* ============================================================================
+ * 7. TABLAS DATATABLES, ACORDEONES, CALCULADORA Y FOOTER ESTILO SGUR-PMOC
+ * ============================================================================ */
+body.of-modern table.dataTable {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid var(--pmoc-border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+body.of-modern table.dataTable thead th {
+  background: #f8fafc !important;
+  color: var(--pmoc-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--pmoc-border) !important;
+  padding: 10px 12px !important;
+}
+
+body.of-modern table.dataTable tbody td {
+  padding: 9px 12px !important;
+  font-size: 0.82rem !important;
+  color: var(--pmoc-text) !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  vertical-align: middle !important;
+}
+
+body.of-modern table.dataTable tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+body.of-modern .dataTables_wrapper .dataTables_filter input,
+body.of-modern .dataTables_wrapper .dataTables_length select {
+  border: 1px solid var(--pmoc-border-input) !important;
+  border-radius: 7px !important;
+  padding: 4px 9px !important;
+  font-size: 0.8rem !important;
+}
+
+body.of-modern .accordion-item {
+  border: 1px solid var(--pmoc-border) !important;
+  border-radius: 9px !important;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+body.of-modern .accordion-button {
+  background: #f8fafc !important;
+  color: var(--pmoc-text) !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+  padding: 10px 14px !important;
+  box-shadow: none !important;
+}
+
+body.of-modern .accordion-button:not(.collapsed) {
+  background: var(--pmoc-primary-soft) !important;
+  color: #065f46 !important;
+}
+
+body.of-modern .accordion-body {
+  background: #ffffff !important;
+  padding: 12px 14px !important;
+}
+
+body.of-modern .calculator-buttons .btn-secondary {
+  background: #f8fafc !important;
+  border: 1px solid var(--pmoc-border-input) !important;
+  color: var(--pmoc-text) !important;
+  border-radius: 7px !important;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 5px 10px !important;
+  margin: 2px;
+}
+
+body.of-modern .calculator-buttons .btn-secondary:hover {
+  background: var(--pmoc-primary) !important;
+  border-color: var(--pmoc-primary) !important;
+  color: #ffffff !important;
+}
+
+body.of-modern #tab5 .col-md-12,
+body.of-modern #tab6 .col-md-12 {
+  max-width: 720px;
+  padding: 14px 8px;
+}
+
+body.of-modern #tab7 iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 10px;
+  border: 1px solid var(--pmoc-border);
+}
+
+body.of-modern #tab9 .float-start {
+  display: none !important;
+}
+
+body.of-modern .footer-custom {
+  left: var(--pmoc-sidebar-w);
+  width: calc(100% - var(--pmoc-sidebar-w)) !important;
+  background: #ffffff !important;
+  border-top: 1px solid var(--pmoc-border);
+  color: var(--pmoc-muted) !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+  padding: 6px 0 !important;
+  font-size: 11px !important;
+}
+
+body.of-modern .footer-custom p {
+  margin: 0 !important;
+  color: var(--pmoc-muted) !important;
+}
+
+/* ============================================================================
+ * 8. RESPONSIVE MÓVIL (< 992px)
+ * ============================================================================ */
+@media (max-width: 991.98px) {
+  body.of-modern {
+    padding-left: 0 !important;
+  }
+
+  body.of-modern #ofPmocTopbar,
+  body.of-modern .footer-custom {
+    left: 0;
+    width: 100% !important;
+  }
+
+  body.of-modern #ofPmocTopbar {
+    padding: 0 12px;
+  }
+
+  body.of-modern .of-tb-burger,
+  body.of-modern .of-sb-close {
+    display: inline-flex;
+  }
+
+  body.of-modern #ofPmocSidebar {
+    transform: translateX(-100%);
+  }
+
+  body.of-modern.of-sidebar-open #ofPmocSidebar {
+    transform: translateX(0);
+  }
+
+  body.of-modern.of-sidebar-open #ofPmocBackdrop {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1035;
+  }
+
+  body.of-modern form#miFormulario {
+    padding: 12px !important;
+  }
+
+  body.of-modern .content.active {
+    padding: 16px 14px !important;
+  }
+
+  body.of-modern #tab1 > .row:first-child > div[style*='text-align: right'] {
+    text-align: left !important;
+  }
+
+  body.of-modern .of-tb-sub,
+  body.of-modern .of-tb-user-pill {
+    display: none;
+  }
+
+  .of-info-popover {
+    left: auto;
+    right: 0;
+  }
+}
