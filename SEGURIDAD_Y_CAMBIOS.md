@@ -59,3 +59,20 @@ Para frenar registros falsos, fuerza bruta y abuso de la cuota de correo sin dep
 - **Driver activo (`MAIL_DRIVER=apps_script`):** `web/auth/mailer.php` envía por **HTTPS (`443`)** contra un Web App propio de Google Apps Script autenticado por token secreto (`APPS_SCRIPT_TOKEN`), sorteando el bloqueo saliente de puertos SMTP (`25/465/587/2525`) de la VPS sin depender de APIs comerciales.
 - **Driver de respaldo (`MAIL_DRIVER=smtp`):** `PHPMailer` listo para usar con `465`/`587` cambiando solo `var_entorno.env`.
 - **Credenciales fuera de Git:** `/var/www/html/SistemaCaliper/var_entorno.env` vive solo en el servidor con permisos `chmod 640` y grupo `www-data` (plantilla en `web/var_entorno.env.example`).
+
+---
+
+## 5. Registro de Mejoras de Interfaz, Seguridad y Ordenamiento (2026-12-12 / 2026-12-13)
+
+- **Vista Moderna OpenFields en `SistemaCaliper` (`web/themes/`):**
+  - Interfaz moderna opcional inspirada en `SGUR-PMOC`, restringida estrictamente a usuarios autenticados (`isset($_SESSION['username'])`) mediante botón de alternancia (Clásica / Moderna).
+  - 5 paletas de colores en vivo (`Clásico` con `darkgreen` original, `PMOC`, `OpenFields`, `Grafito` y `Claro`), logotipo OpenFields en badge blanco limpio, tooltips interactivos `ⓘ` y formulario *Procesa Inventario* compactado a 1 pantalla.
+  - Respaldo completo para rollback inmediato en `web/backup_lookfeel_clasico/`.
+- **Ordenamiento Profesional del Servidor `srv017027` (ver [docs/PLAN_ORDENAMIENTO_SRV017027.md](./docs/PLAN_ORDENAMIENTO_SRV017027.md)):**
+  - Separación de 7 aplicaciones web independientes fuera de `/var/www/html/SistemaCaliper/` hacia `/srv/openfields/apps-web/` conservando URLs vía `/etc/apache2/conf-available/openfields-apps-web.conf`.
+  - Unificación de stacks Docker (`sgur-pmoc` y `n8n`) en `/srv/openfields/docker/` conservando volúmenes, retiro de `metabase`, y traslado de `app-productos` a `/srv/openfields/services/app-productos` (corrigiendo permisos `777`).
+  - Endurecimiento de `/Openfields` de permisos `777` a `775/664` (`+x` en `bash/*.sh` y `colas/*.py`), archivado de `/var/www/html/latest.zip` y retiro de `Alias /wordpress` muerto.
+- **Hardening y Auditoría HTML (`~/auditoria/`):**
+  - 59 parches de seguridad Ubuntu 24.04 aplicados (kernel `6.8.0-155-generic`, 0 parches pendientes).
+  - Fail2ban SSH endurecido (`maxretry=3`, `bantime=24h -> 1w`) y 9 certificados Let's Encrypt vigentes (60–89 días).
+  - Reporte HTML ejecutivo con gráficos CSS, clasificación `Crítico / Alto / Medio / Bajo`, lista editable de destinatarios (`destinatarios_correo.txt`) y validación dinámica de IPs oficiales de GitHub Actions (`es_ip_github.py` contra `api.github.com/meta`).

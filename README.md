@@ -23,8 +23,9 @@ flowchart TD
 
     subgraph Linux ["Servidor Linux (srv017027 · 84.16.229.75)"]
         AgyWS["Workspace Aislado (~/workspace-agy)\ntmux + Antigravity CLI (agy)"]
-        Apache["Apache2 HTTPS (:443)\nahusa.cl"]
-        Web["1. Sistema Web (PHP/JS)\n/var/www/html/SistemaCaliper/"]
+        Apache["Apache2 HTTPS (:443)\nahusa.cl + openfields-apps-web.conf"]
+        Web["1. Sistema Web (PHP/JS + Vista Moderna)\n/var/www/html/SistemaCaliper/"]
+        AppsWeb["Apps Independientes (Alias Apache)\n/srv/openfields/apps-web/"]
         Bash["2. Bash Lanzador\n/Openfields/bash/ejecuta_validador_jaime.sh"]
         Cola["3. Python Cola (Encolador)\n/Openfields/colas/enqueue_task_caliper.py"]
         Redis[("Redis Broker\nlocalhost:6379/0")]
@@ -32,6 +33,7 @@ flowchart TD
         Flower["Monitor Flower (flower.service)\n127.0.0.1:5555"]
         Out[("Resultados y Reportes\n/Openfields/CALYPER_Valida/\n/var/www/html/SistemaCaliper/Reportes/")]
         Mailer["5. Motor de Correo\nauth/mailer.php\n(var_entorno.env)"]
+        Aud["6. Auditoría HTML Automática\n~/auditoria/ (Cron 07:30 AM)"]
     end
 
     subgraph MailCloud ["Salida de Correo (HTTPS :443)"]
@@ -50,6 +52,7 @@ flowchart TD
 
     User -->|"HTTPS 443"| Apache
     Apache --> Web
+    Apache -->|"Alias /MapaInventarios, /cochamo_pro, etc."| AppsWeb
     Web -->|"guardar_datos2.php (shell_exec)"| Bash
     Bash -->|"python3.9 (nohup)"| Cola
     Cola -->|"write_report.delay(...)"| Redis
@@ -60,9 +63,24 @@ flowchart TD
 
     Web -->|"register_api.php\nsend_reset_email.php"| Mailer
     Mailer -->|"POST JSON (HTTPS 443)\nMAIL_DRIVER=apps_script"| GAS
+    Aud -->|"Reporte HTML Ejecutivo"| GAS
     GAS -->|"Envío HTML"| Inbox
     Inbox -->|"Enlace https://ahusa.cl/auth/confirm.php"| Apache
 ```
+
+> **Arquitectura completa del servidor `srv017027` y ordenamiento profesional (`/srv/openfields/`):**  
+> Consulta [docs/ARQUITECTURA_SRV017027.md](./docs/ARQUITECTURA_SRV017027.md) (incluye SGUR-PMOC, n8n, Keycloak, VetPulse, GeoServer, Moodle, Apps Web y Auditoría HTML) y el registro de migración en [docs/PLAN_ORDENAMIENTO_SRV017027.md](./docs/PLAN_ORDENAMIENTO_SRV017027.md).
+
+---
+
+## Vista Moderna OpenFields (Look & Feel Opcional)
+
+A partir de diciembre 2026, `SistemaCaliper` incorpora una **Vista Moderna opcional** inspirada en la estética de `SGUR-PMOC`, diseñada sin alterar el funcionamiento ni la vista clásica para visitantes no autenticados:
+
+- **Solo para usuarios autenticados (`isset($_SESSION['username'])`):** aparece un botón en el encabezado de sesión para alternar entre **Vista Clásica** y **Vista Moderna** (preferencia guardada en `localStorage`).
+- **5 paletas de colores intercambiables en vivo:** `Clásico` (`darkgreen` original), `PMOC`, `OpenFields`, `Grafito` y `Claro`, con logotipo oficial de OpenFields (badge blanco limpio en proporción nativa).
+- **Interfaz limpia y compacta:** menú lateral fijo, barra superior moderna, instrucciones extensas encapsuladas en iconos informativos interactivos `ⓘ`, y formulario **Procesa Inventario** alineado para caber en una sola pantalla.
+- **Modular y reversible:** todo el tema vive en `web/themes/openfields-modern.css` y `web/themes/openfields-modern.js` (documentación en [web/themes/README_TEMA_OPENFIELDS.md](./web/themes/README_TEMA_OPENFIELDS.md)), con respaldo completo para rollback rápido en `web/backup_lookfeel_clasico/`.
 
 ---
 
@@ -113,14 +131,15 @@ El sistema incorpora protecciones propias sin servicios externos de pago (detall
 
 | Carpeta | Qué contiene | Destino en Linux |
 | :--- | :--- | :--- |
-| `web/` | Frontend y backend PHP/JS de Sistema Caliper (`index.php`, `guardar_datos2.php`, `auth/`, `dao/`, `calipercaptura/`, `seguimiento-reporte/`, `iconos/`, `imagenes/`). | `/var/www/html/SistemaCaliper/` |
+| `web/` | Frontend y backend PHP/JS de Sistema Caliper (`index.php`, `guardar_datos2.php`, `auth/`, `dao/`, `themes/`, `backup_lookfeel_clasico/`, `calipercaptura/`, `seguimiento-reporte/`, `iconos/`, `imagenes/`). | `/var/www/html/SistemaCaliper/` |
+| `docs/` | Arquitectura completa de `srv017027` ([ARQUITECTURA_SRV017027.md](./docs/ARQUITECTURA_SRV017027.md)) y plan de ordenamiento ejecutado ([PLAN_ORDENAMIENTO_SRV017027.md](./docs/PLAN_ORDENAMIENTO_SRV017027.md)). | Documentación Git |
 | `bash/` | Scripts lanzadores y mantenimiento (`ejecuta_validador_jaime.sh`, `cleanup.sh`, etc.). | `/Openfields/bash/` |
 | `colas/` | **Python Cola** (`enqueue_task_caliper.py`) y **Python Ejecutor** (`Calyper_Valida_v4_cola.py`). | `/Openfields/colas/` |
 | `systemd/` | Plantillas de referencia de `celery.service` y `flower.service`. | `/etc/systemd/system/` *(referencia)* |
 | `.github/workflows/` | Pipeline automático `deploy-caliper.yml`. | GitHub Actions |
 
 > **Archivos protegidos (NO están en Git ni se borran en el deploy):**  
-> Secretos (`var_entorno.env`, `auth/db.php`), dependencias (`vendor/`), logs (`/Openfields/bash/log/`), datos pesados (`Capas/` 1.4 GB, `MapaInventarios/`, `Reportes/`, `Resultados/`, `archivos_subida/`, `archivos_bajar/`) y otros sub-sitios alojados en el mismo DocumentRoot.
+> Secretos (`var_entorno.env`, `auth/db.php`), dependencias (`vendor/`), logs (`/Openfields/bash/log/`), datos pesados (`Capas/` 1.4 GB, `Reportes/`, `Resultados/`, `archivos_subida/`, `archivos_bajar/`). Las 7 aplicaciones web independientes (`MapaInventarios`, `cochamo_pro`, `cochamo`, `rutaalpredio`, `compendiobn`, `Coordinacion-Interinstitucional`, `feriados`) fueron separadas físicamente en `/srv/openfields/apps-web/` y servidas mediante `/etc/apache2/conf-available/openfields-apps-web.conf`.
 
 ---
 
