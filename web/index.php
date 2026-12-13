@@ -40,6 +40,13 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="styles_caliper.css?v=<?php echo filemtime(__DIR__ . '/styles_caliper.css'); ?>">
+    <?php if (isset($_SESSION['username'])) : ?>
+    <!-- Tema Modular OpenFields Moderno (cargado solo para usuarios autenticados) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="themes/openfields-modern.css?v=<?php echo filemtime(__DIR__ . '/themes/openfields-modern.css'); ?>">
+    <?php endif; ?>
 
    <!-- JavaScript Plugins -->
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
@@ -121,6 +128,7 @@
 									echo "<li><a class='dropdown-item' href='auth/register.php'><i class='fas fa-user-plus mobile-nav-icon' aria-hidden='true'></i>Registrarse</a></li>";
 									echo "<li><a class='dropdown-item' href='auth/login.php'><i class='fas fa-sign-in-alt mobile-nav-icon' aria-hidden='true'></i>Log In</a></li>";
 								} else {
+									echo "<li><a class='dropdown-item' href='#' data-of-theme-toggle><i class='fas fa-magic mobile-nav-icon' aria-hidden='true'></i><span>Vista Moderna</span></a></li>";
 									echo "<li><hr class='dropdown-divider'></li>";
 									echo "<li><a class='dropdown-item' href='auth/logout.php'><i class='fas fa-sign-out-alt mobile-nav-icon' aria-hidden='true'></i>Salir</a></li>";
 								}
@@ -128,6 +136,14 @@
 
                             </ul>
                         </li>
+                        <?php if (isset($_SESSION['username'])) : ?>
+                        <li class="nav-item d-flex align-items-center">
+                            <button type="button" id="ofThemeToggleBtn" class="of-theme-toggle-btn" data-of-theme-toggle aria-pressed="false" title="Activar diseño moderno OpenFields">
+                                <i class="fas fa-magic" aria-hidden="true"></i>
+                                <span>Vista Moderna</span>
+                            </button>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                 </div>
                 <!--FIN Opciones del menú-->
@@ -1331,6 +1347,9 @@
     <script src="scripts.js"></script>
     <script src="funciones_caliper_aut_2.js?v=<?php echo filemtime(__DIR__ . '/funciones_caliper_aut_2.js'); ?>"></script>
     <script src="indice_sitio.js"></script>
+    <?php if (isset($_SESSION['username'])) : ?>
+    <script src="themes/openfields-modern.js?v=<?php echo filemtime(__DIR__ . '/themes/openfields-modern.js'); ?>"></script>
+    <?php endif; ?>
 
     <!-- Scripts java -->
     <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.js"></script>
