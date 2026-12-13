@@ -187,14 +187,18 @@
 
     sidebar.innerHTML =
       '<div class="of-sb-brand">' +
-      '  <div class="of-sb-brand-left">' +
-      '    <div class="of-sb-logo-box"><i class="fas fa-tree" aria-hidden="true"></i></div>' +
-      '    <div>' +
-      '      <p class="of-sb-title">Calyper</p>' +
-      '      <p class="of-sb-subtitle">OpenFields SpA &middot; Forestal</p>' +
+      '  <div class="of-sb-brand-stack">' +
+      '    <div class="of-sb-brand-top">' +
+      '      <div class="of-sb-logo-pill">' +
+      '        <img src="imagenes/LogoOpenfields.png" alt="OpenFields" class="of-sb-logo-img" />' +
+      '      </div>' +
+      '      <button type="button" id="ofSbClose" class="of-sb-close" aria-label="Cerrar menú">&times;</button>' +
+      '    </div>' +
+      '    <div class="of-sb-brand-texts">' +
+      '      <div class="of-sb-title">Calyper</div>' +
+      '      <div class="of-sb-subtitle">OpenFields SpA &middot; Forestal</div>' +
       '    </div>' +
       '  </div>' +
-      '  <button type="button" id="ofSbClose" class="of-sb-close" aria-label="Cerrar menú">&times;</button>' +
       '</div>' +
       '<div class="of-sb-palettes" aria-label="Selector de paleta de colores">' +
       paletteButtonsHtml +

@@ -16,7 +16,7 @@
   --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
   --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
   --pmoc-sidebar-title: #ffffff;
-  --pmoc-sidebar-sub: rgba(167, 243, 208, 0.8);
+  --pmoc-sidebar-sub: #6ee7b7;
   --pmoc-sidebar-active-bg: #047857;
   --pmoc-sidebar-active-text: #ffffff;
   --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
@@ -55,7 +55,7 @@ body.of-modern[data-of-palette='classic'] {
   --pmoc-sidebar-hover: #004d00;
   --pmoc-sidebar-text: rgba(255, 255, 255, 0.9);
   --pmoc-sidebar-title: #ffffff;
-  --pmoc-sidebar-sub: #ffe680;
+  --pmoc-sidebar-sub: #ffd700;
   --pmoc-sidebar-active-bg: #004600;
   --pmoc-sidebar-active-text: #ffd700;
   --pmoc-sidebar-card-bg: rgba(0, 70, 0, 0.72);
@@ -76,7 +76,7 @@ body.of-modern[data-of-palette='pmoc'] {
   --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
   --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
   --pmoc-sidebar-title: #ffffff;
-  --pmoc-sidebar-sub: rgba(167, 243, 208, 0.8);
+  --pmoc-sidebar-sub: #6ee7b7;
   --pmoc-sidebar-active-bg: #047857;
   --pmoc-sidebar-active-text: #ffffff;
   --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
@@ -97,7 +97,7 @@ body.of-modern[data-of-palette='openfields'] {
   --pmoc-sidebar-hover: rgba(46, 125, 50, 0.45);
   --pmoc-sidebar-text: rgba(240, 249, 240, 0.88);
   --pmoc-sidebar-title: #ffffff;
-  --pmoc-sidebar-sub: #f3c669;
+  --pmoc-sidebar-sub: #f5c156;
   --pmoc-sidebar-active-bg: #2e7d32;
   --pmoc-sidebar-active-text: #ffffff;
   --pmoc-sidebar-card-bg: rgba(27, 94, 32, 0.55);
@@ -117,8 +117,8 @@ body.of-modern[data-of-palette='grafito'] {
   --pmoc-sidebar-border: #1e293b;
   --pmoc-sidebar-hover: #1e293b;
   --pmoc-sidebar-text: #cbd5e1;
-  --pmoc-sidebar-title: #ffffff;
-  --pmoc-sidebar-sub: #86efac;
+  --pmoc-sidebar-title: #f8fafc;
+  --pmoc-sidebar-sub: #4ade80;
   --pmoc-sidebar-active-bg: #15803d;
   --pmoc-sidebar-active-text: #ffffff;
   --pmoc-sidebar-card-bg: #1e293b;
@@ -138,8 +138,8 @@ body.of-modern[data-of-palette='claro'] {
   --pmoc-sidebar-border: #e2e8f0;
   --pmoc-sidebar-hover: #f1f5f9;
   --pmoc-sidebar-text: #334155;
-  --pmoc-sidebar-title: #0f172a;
-  --pmoc-sidebar-sub: darkgreen;
+  --pmoc-sidebar-title: #004600;
+  --pmoc-sidebar-sub: #b45309;
   --pmoc-sidebar-active-bg: #e8f5e9;
   --pmoc-sidebar-active-text: darkgreen;
   --pmoc-sidebar-card-bg: #f8fafc;
@@ -259,49 +259,65 @@ body.of-modern #ofPmocSidebar {
 }
 
 .of-sb-brand {
-  padding: 14px 16px;
+  padding: 14px 16px 13px;
   border-bottom: 1px solid var(--pmoc-sidebar-border);
+}
+
+.of-sb-brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.of-sb-brand-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
-.of-sb-brand-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.of-sb-logo-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(52, 211, 153, 0.3);
-  display: flex;
+.of-sb-logo-pill {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  color: #6ee7b7;
-  font-size: 16px;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  width: 100%;
 }
 
-.of-sb-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--pmoc-sidebar-title);
+.of-sb-logo-img {
+  height: 36px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.of-sb-brand-texts {
+  display: flex;
+  flex-direction: column;
+  padding-left: 2px;
+}
+
+body.of-modern .of-sb-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--pmoc-sidebar-title) !important;
   letter-spacing: 0.02em;
-  margin: 0;
-  line-height: 1.2;
+  margin: 0 !important;
+  line-height: 1.2 !important;
 }
 
-.of-sb-subtitle {
-  font-size: 10.5px;
-  color: var(--pmoc-sidebar-sub);
-  margin: 2px 0 0;
-  line-height: 1.2;
+body.of-modern .of-sb-subtitle {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--pmoc-sidebar-sub) !important;
+  letter-spacing: 0.03em;
+  margin: 3px 0 0 !important;
+  line-height: 1.25 !important;
 }
 
 .of-sb-close {
