@@ -13,7 +13,16 @@
   'use strict';
 
   var STORAGE_KEY = 'openfields_caliper_ui_mode';
+  var PALETTE_KEY = 'openfields_caliper_palette';
   var initializedShell = false;
+
+  var PALETTES = [
+    { id: 'classic', label: 'Clásico', dot: 'darkgreen', title: 'Paleta original Calyper (darkgreen + dorado)' },
+    { id: 'pmoc', label: 'PMOC', dot: '#047857', title: 'Paleta SGUR-PMOC (Esmeralda + Slate)' },
+    { id: 'openfields', label: 'OpenFields', dot: '#1b5e20', title: 'Paleta institucional OpenFields (Verde Bosque + Ámbar)' },
+    { id: 'grafito', label: 'Grafito', dot: '#0f172a', title: 'Paleta Grafito Ejecutivo (Slate 900 + Bosque)' },
+    { id: 'claro', label: 'Claro', dot: '#f8fafc', title: 'Paleta Clara Minimalista (Sidebar blanco + darkgreen)' },
+  ];
 
   var NAV_TABS = [
     {
@@ -162,6 +171,20 @@
       );
     }).join('');
 
+    var paletteButtonsHtml = PALETTES.map(function (p) {
+      return (
+        '<button type="button" class="of-palette-btn" data-of-palette-btn="' +
+        p.id +
+        '" title="' +
+        p.title +
+        '"><span class="of-pal-dot" style="background:' +
+        p.dot +
+        ';"></span><span>' +
+        p.label +
+        '</span></button>'
+      );
+    }).join('');
+
     sidebar.innerHTML =
       '<div class="of-sb-brand">' +
       '  <div class="of-sb-brand-left">' +
@@ -172,6 +195,9 @@
       '    </div>' +
       '  </div>' +
       '  <button type="button" id="ofSbClose" class="of-sb-close" aria-label="Cerrar menú">&times;</button>' +
+      '</div>' +
+      '<div class="of-sb-palettes" aria-label="Selector de paleta de colores">' +
+      paletteButtonsHtml +
       '</div>' +
       '<nav class="of-sb-nav">' +
       navHtml +
@@ -191,7 +217,7 @@
       '  </a>' +
       '</div>';
 
-    // Topbar blanco estilo SGUR-PMOC
+    // Topbar blanco estilo SGUR-PMOC + 5 botones de paleta de colores
     var topbar = document.createElement('header');
     topbar.id = 'ofPmocTopbar';
     topbar.innerHTML =
@@ -203,6 +229,9 @@
       '  </div>' +
       '</div>' +
       '<div class="of-tb-right">' +
+      '  <div class="of-palette-bar" role="group" aria-label="Cambiar paleta de colores">' +
+      paletteButtonsHtml +
+      '  </div>' +
       '  <div class="of-tb-user-pill">' +
       '    <i class="fas fa-user-check" aria-hidden="true"></i>' +
       '    <span>' +
@@ -256,9 +285,20 @@
       });
     }
 
-    // Bind toggles recién creados dentro del shell moderno
+    // Bind toggles y botones de paleta recién creados dentro del shell moderno
     sidebar.querySelectorAll('[data-of-theme-toggle]').forEach(bindToggle);
     topbar.querySelectorAll('[data-of-theme-toggle]').forEach(bindToggle);
+    document.querySelectorAll('[data-of-palette-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyPalette(btn.getAttribute('data-of-palette-btn'), true);
+      });
+    });
+
+    var savedPal = 'classic';
+    try {
+      savedPal = localStorage.getItem(PALETTE_KEY) || 'classic';
+    } catch (_e) {}
+    applyPalette(savedPal, false);
 
     // Envolver openTab global para sincronizar sidebar y título automáticamente
     if (typeof window.openTab === 'function' && !window.openTab.__ofWrapped) {
@@ -404,6 +444,24 @@
         document.body.classList.remove('of-sidebar-open');
       }
     });
+  }
+
+  function applyPalette(paletteId, persist) {
+    var valid = PALETTES.some(function (p) { return p.id === paletteId; });
+    var chosen = valid ? paletteId : 'classic';
+    document.body.setAttribute('data-of-palette', chosen);
+
+    document.querySelectorAll('[data-of-palette-btn]').forEach(function (btn) {
+      var isAct = btn.getAttribute('data-of-palette-btn') === chosen;
+      btn.classList.toggle('of-pal-active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+
+    if (persist) {
+      try {
+        localStorage.setItem(PALETTE_KEY, chosen);
+      } catch (_e) {}
+    }
   }
 
   function updateToggleButtons(isModern) {

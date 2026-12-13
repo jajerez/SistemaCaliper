@@ -14,10 +14,20 @@
   --pmoc-sidebar: #022c22;        /* emerald-950 */
   --pmoc-sidebar-border: #064e3b; /* emerald-900 */
   --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
+  --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: rgba(167, 243, 208, 0.8);
+  --pmoc-sidebar-active-bg: #047857;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
+  --pmoc-sidebar-card-border: rgba(16, 185, 129, 0.2);
+
   --pmoc-primary: #047857;        /* emerald-700 */
   --pmoc-primary-hover: #065f46;  /* emerald-800 */
   --pmoc-primary-soft: #ecfdf5;   /* emerald-50 */
   --pmoc-primary-border: #a7f3d0; /* emerald-200 */
+  --pmoc-secondary-btn: #0f172a;
+  --pmoc-secondary-btn-hover: #1e293b;
 
   --pmoc-bg: #f8fafc;             /* slate-50 */
   --pmoc-surface: #ffffff;
@@ -28,10 +38,150 @@
   --pmoc-muted: #64748b;          /* slate-500 */
 
   --pmoc-sidebar-w: 244px;
-  --pmoc-topbar-h: 52px;
+  --pmoc-topbar-h: 54px;
   --pmoc-max-width: 1280px;
   --pmoc-radius: 12px;
   --pmoc-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ----------------------------------------------------------------------------
+ * PALETAS INTERCAMBIABLES EN VIVO (5 botones dentro de la Vista Moderna)
+ * ---------------------------------------------------------------------------- */
+
+/* 1. Calyper Clásico (exactamente darkgreen en menús y botones + acento dorado) */
+body.of-modern[data-of-palette='classic'] {
+  --pmoc-sidebar: darkgreen;
+  --pmoc-sidebar-border: #004600;
+  --pmoc-sidebar-hover: #004d00;
+  --pmoc-sidebar-text: rgba(255, 255, 255, 0.9);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #ffe680;
+  --pmoc-sidebar-active-bg: #004600;
+  --pmoc-sidebar-active-text: #ffd700;
+  --pmoc-sidebar-card-bg: rgba(0, 70, 0, 0.72);
+  --pmoc-sidebar-card-border: rgba(255, 215, 0, 0.28);
+  --pmoc-primary: darkgreen;
+  --pmoc-primary-hover: #004600;
+  --pmoc-primary-soft: #eef7ee;
+  --pmoc-primary-border: #b8dbb8;
+  --pmoc-secondary-btn: #004600;
+  --pmoc-secondary-btn-hover: #003300;
+  --pmoc-bg: #f6f8f6;
+}
+
+/* 2. SGUR-PMOC (Esmeralda — paleta base por defecto) */
+body.of-modern[data-of-palette='pmoc'] {
+  --pmoc-sidebar: #022c22;
+  --pmoc-sidebar-border: #064e3b;
+  --pmoc-sidebar-hover: rgba(6, 78, 59, 0.72);
+  --pmoc-sidebar-text: rgba(236, 253, 245, 0.85);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: rgba(167, 243, 208, 0.8);
+  --pmoc-sidebar-active-bg: #047857;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(6, 78, 59, 0.6);
+  --pmoc-sidebar-card-border: rgba(16, 185, 129, 0.2);
+  --pmoc-primary: #047857;
+  --pmoc-primary-hover: #065f46;
+  --pmoc-primary-soft: #ecfdf5;
+  --pmoc-primary-border: #a7f3d0;
+  --pmoc-secondary-btn: #0f172a;
+  --pmoc-secondary-btn-hover: #1e293b;
+  --pmoc-bg: #f8fafc;
+}
+
+/* 3. OpenFields Institucional (Verde Bosque + Acento Ámbar del logo) */
+body.of-modern[data-of-palette='openfields'] {
+  --pmoc-sidebar: #143d18;
+  --pmoc-sidebar-border: #1e5623;
+  --pmoc-sidebar-hover: rgba(46, 125, 50, 0.45);
+  --pmoc-sidebar-text: rgba(240, 249, 240, 0.88);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #f3c669;
+  --pmoc-sidebar-active-bg: #2e7d32;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(27, 94, 32, 0.55);
+  --pmoc-sidebar-card-border: rgba(232, 168, 56, 0.35);
+  --pmoc-primary: #1b5e20;
+  --pmoc-primary-hover: #124216;
+  --pmoc-primary-soft: #edf7ee;
+  --pmoc-primary-border: #c5e1c7;
+  --pmoc-secondary-btn: #c9861a;
+  --pmoc-secondary-btn-hover: #a66c10;
+  --pmoc-bg: #f5f7f4;
+}
+
+/* 4. Grafito Ejecutivo (Slate 900 + Bosque) */
+body.of-modern[data-of-palette='grafito'] {
+  --pmoc-sidebar: #0f172a;
+  --pmoc-sidebar-border: #1e293b;
+  --pmoc-sidebar-hover: #1e293b;
+  --pmoc-sidebar-text: #cbd5e1;
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #86efac;
+  --pmoc-sidebar-active-bg: #15803d;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: #1e293b;
+  --pmoc-sidebar-card-border: #334155;
+  --pmoc-primary: #15803d;
+  --pmoc-primary-hover: #166534;
+  --pmoc-primary-soft: #f0fdf4;
+  --pmoc-primary-border: #bbf7d0;
+  --pmoc-secondary-btn: #334155;
+  --pmoc-secondary-btn-hover: #1e293b;
+  --pmoc-bg: #f8fafc;
+}
+
+/* 5. Claro Minimalista (Sidebar blanco limpio + acentos darkgreen) */
+body.of-modern[data-of-palette='claro'] {
+  --pmoc-sidebar: #ffffff;
+  --pmoc-sidebar-border: #e2e8f0;
+  --pmoc-sidebar-hover: #f1f5f9;
+  --pmoc-sidebar-text: #334155;
+  --pmoc-sidebar-title: #0f172a;
+  --pmoc-sidebar-sub: darkgreen;
+  --pmoc-sidebar-active-bg: #e8f5e9;
+  --pmoc-sidebar-active-text: darkgreen;
+  --pmoc-sidebar-card-bg: #f8fafc;
+  --pmoc-sidebar-card-border: #e2e8f0;
+  --pmoc-primary: darkgreen;
+  --pmoc-primary-hover: #004600;
+  --pmoc-primary-soft: #eef7ee;
+  --pmoc-primary-border: #b8dbb8;
+  --pmoc-secondary-btn: #334155;
+  --pmoc-secondary-btn-hover: #0f172a;
+  --pmoc-bg: #f8fafc;
+}
+
+/* Ajustes finos para paleta Claro (sidebar luminoso) */
+body.of-modern[data-of-palette='claro'] .of-sb-logo-box {
+  background: #e8f5e9;
+  border-color: #b8dbb8;
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-item:hover {
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-user-name {
+  color: #0f172a;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-user-tag {
+  background: #e8f5e9;
+  color: darkgreen;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-classic {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-logout {
+  background: #fef2f2;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca;
+}
+body.of-modern[data-of-palette='claro'] .of-sb-btn-logout:hover {
+  background: #dc2626;
+  color: #ffffff !important;
 }
 
 /* ============================================================================
@@ -141,7 +291,7 @@ body.of-modern #ofPmocSidebar {
 .of-sb-title {
   font-size: 14px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--pmoc-sidebar-title);
   letter-spacing: 0.02em;
   margin: 0;
   line-height: 1.2;
@@ -149,7 +299,7 @@ body.of-modern #ofPmocSidebar {
 
 .of-sb-subtitle {
   font-size: 10.5px;
-  color: rgba(167, 243, 208, 0.78);
+  color: var(--pmoc-sidebar-sub);
   margin: 2px 0 0;
   line-height: 1.2;
 }
@@ -181,7 +331,7 @@ body.of-modern #ofPmocSidebar {
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: rgba(236, 253, 245, 0.82);
+  color: var(--pmoc-sidebar-text);
   font-size: 13px;
   font-weight: 500;
   text-align: left;
@@ -202,10 +352,10 @@ body.of-modern #ofPmocSidebar {
 }
 
 .of-sb-item.of-active {
-  background: var(--pmoc-primary);
-  color: #ffffff;
+  background: var(--pmoc-sidebar-active-bg);
+  color: var(--pmoc-sidebar-active-text);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
 .of-sb-footer {
@@ -217,8 +367,8 @@ body.of-modern #ofPmocSidebar {
 }
 
 .of-sb-user-card {
-  background: rgba(6, 78, 59, 0.6);
-  border: 1px solid rgba(16, 185, 129, 0.18);
+  background: var(--pmoc-sidebar-card-bg);
+  border: 1px solid var(--pmoc-sidebar-card-border);
   border-radius: 9px;
   padding: 9px 11px;
 }
@@ -382,6 +532,89 @@ body.of-modern #ofPmocTopbar {
 .of-tb-classic-btn:hover {
   background: #f1f5f9;
   border-color: #94a3b8;
+}
+
+/* Selector compacto de 5 paletas de colores */
+.of-palette-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid var(--pmoc-border);
+  border-radius: 999px;
+  padding: 3px 5px;
+}
+
+.of-palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pmoc-text-sub);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.of-palette-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.of-palette-btn.of-pal-active {
+  background: #ffffff;
+  border-color: var(--pmoc-primary);
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.of-pal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Selector compacto dentro del sidebar en móvil */
+.of-sb-palettes {
+  display: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 12px 0;
+}
+
+@media (max-width: 1180px) {
+  .of-tb-right .of-palette-btn span:not(.of-pal-dot) {
+    display: none;
+  }
+  .of-tb-right .of-palette-btn {
+    padding: 4px 5px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .of-tb-right .of-palette-bar {
+    display: none;
+  }
+  body.of-modern .of-sb-palettes {
+    display: flex;
+  }
+  .of-sb-palettes .of-palette-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--pmoc-sidebar-text);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .of-sb-palettes .of-palette-btn.of-pal-active {
+    background: #ffffff;
+    color: #0f172a;
+  }
 }
 
 /* ============================================================================
@@ -757,8 +990,8 @@ body.of-modern .btn-success:hover {
 }
 
 body.of-modern #resultaBtn {
-  background: #0f172a !important;
-  border: 1px solid #0f172a !important;
+  background: var(--pmoc-secondary-btn) !important;
+  border: 1px solid var(--pmoc-secondary-btn) !important;
   color: #ffffff !important;
   border-radius: 8px !important;
   padding: 8px 18px !important;
@@ -768,7 +1001,8 @@ body.of-modern #resultaBtn {
 }
 
 body.of-modern #resultaBtn:hover {
-  background: #1e293b !important;
+  background: var(--pmoc-secondary-btn-hover) !important;
+  border-color: var(--pmoc-secondary-btn-hover) !important;
   color: #ffffff !important;
 }
 
