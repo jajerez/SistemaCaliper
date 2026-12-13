@@ -45,7 +45,7 @@
 }
 
 /* ----------------------------------------------------------------------------
- * PALETAS INTERCAMBIABLES EN VIVO (5 botones dentro de la Vista Moderna)
+ * PALETAS INTERCAMBIABLES EN VIVO (6 botones dentro de la Vista Moderna)
  * ---------------------------------------------------------------------------- */
 
 /* 1. Calyper Clásico (exactamente darkgreen en menús y botones + acento dorado) */
@@ -182,6 +182,185 @@ body.of-modern[data-of-palette='claro'] .of-sb-btn-logout {
 body.of-modern[data-of-palette='claro'] .of-sb-btn-logout:hover {
   background: #dc2626;
   color: #ffffff !important;
+}
+
+/* 6. Rojo Carmesí (tonalidades rojas completas en sidebar, topbar y contenido) */
+body.of-modern[data-of-palette='rojo'] {
+  --pmoc-sidebar: #450a0a;
+  --pmoc-sidebar-border: #7f1d1d;
+  --pmoc-sidebar-hover: rgba(127, 29, 29, 0.72);
+  --pmoc-sidebar-text: rgba(254, 226, 226, 0.9);
+  --pmoc-sidebar-title: #ffffff;
+  --pmoc-sidebar-sub: #fca5a5;
+  --pmoc-sidebar-active-bg: #b91c1c;
+  --pmoc-sidebar-active-text: #ffffff;
+  --pmoc-sidebar-card-bg: rgba(127, 29, 29, 0.58);
+  --pmoc-sidebar-card-border: rgba(248, 113, 113, 0.35);
+  --pmoc-primary: #b91c1c;
+  --pmoc-primary-hover: #991b1b;
+  --pmoc-primary-soft: #fef2f2;
+  --pmoc-primary-border: #fecaca;
+  --pmoc-secondary-btn: #7f1d1d;
+  --pmoc-secondary-btn-hover: #450a0a;
+  --pmoc-bg: #fff5f5;
+  --pmoc-surface: #ffffff;
+  --pmoc-border: #fecaca;
+  --pmoc-border-input: #fca5a5;
+  --pmoc-text: #3b0a0a;
+  --pmoc-text-sub: #6b1d1d;
+  --pmoc-muted: #9f3a3a;
+}
+
+/* Ajustes completos para paleta Rojo (elimina cualquier acento verde fijo) */
+body.of-modern[data-of-palette='rojo'] #ofPmocSidebar {
+  color: #fef2f2;
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-close {
+  color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-user-tag {
+  background: #991b1b;
+  color: #fee2e2;
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-btn-classic {
+  background: rgba(254, 226, 226, 0.14);
+  color: #fef2f2;
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-btn-classic:hover {
+  background: rgba(254, 226, 226, 0.24);
+  color: #ffffff;
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-btn-logout {
+  background: #7f1d1d;
+  color: #fef2f2 !important;
+  border: 1px solid rgba(252, 165, 165, 0.28);
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-btn-logout:hover {
+  background: #dc2626;
+  color: #ffffff !important;
+}
+body.of-modern[data-of-palette='rojo'] #ofPmocTopbar {
+  background: #fffafa;
+  border-bottom-color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] .of-tb-user-pill {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+body.of-modern[data-of-palette='rojo'] .of-tb-copy-btn {
+  color: #b91c1c;
+}
+body.of-modern[data-of-palette='rojo'] .of-tb-copy-btn:hover {
+  background: rgba(185, 28, 28, 0.14);
+}
+body.of-modern[data-of-palette='rojo'] .of-tb-classic-btn {
+  background: #ffffff;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+body.of-modern[data-of-palette='rojo'] .of-tb-classic-btn:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #7f1d1d;
+}
+body.of-modern[data-of-palette='rojo'] .of-palette-bar {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] .of-palette-bar .of-palette-btn {
+  color: #7f1d1d;
+}
+body.of-modern[data-of-palette='rojo'] .of-palette-bar .of-palette-btn:hover {
+  background: #fee2e2;
+  color: #450a0a;
+}
+body.of-modern[data-of-palette='rojo'] .of-palette-bar .of-palette-btn.of-pal-active {
+  background: #ffffff;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+  box-shadow: 0 1px 3px rgba(127, 29, 29, 0.16);
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-palettes .of-palette-btn {
+  background: rgba(254, 226, 226, 0.12);
+  color: #fef2f2;
+  border-color: rgba(252, 165, 165, 0.28);
+}
+body.of-modern[data-of-palette='rojo'] .of-sb-palettes .of-palette-btn.of-pal-active {
+  background: #ffffff;
+  color: #7f1d1d;
+  border-color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] .form-control:focus,
+body.of-modern[data-of-palette='rojo'] select.form-control:focus,
+body.of-modern[data-of-palette='rojo'] textarea.form-control:focus {
+  border-color: var(--pmoc-primary) !important;
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.16) !important;
+}
+body.of-modern[data-of-palette='rojo'] .caliper-rangos-section,
+body.of-modern[data-of-palette='rojo'] .caliper-graficos-section {
+  background: #fff1f2;
+  border-color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] .caliper-rango-header,
+body.of-modern[data-of-palette='rojo'] .caliper-graficos-header {
+  border-bottom-color: #fca5a5;
+}
+body.of-modern[data-of-palette='rojo'] .caliper-rango-row,
+body.of-modern[data-of-palette='rojo'] .caliper-grafico-row {
+  border-bottom-color: #ffe4e6;
+}
+body.of-modern[data-of-palette='rojo'] .file-input-container {
+  background: #fff1f2;
+  border-color: #fca5a5;
+}
+body.of-modern[data-of-palette='rojo'] .of-info-badge {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+body.of-modern[data-of-palette='rojo'] .of-info-badge:hover,
+body.of-modern[data-of-palette='rojo'] .of-info-wrap.of-open .of-info-badge {
+  background: var(--pmoc-primary);
+  border-color: var(--pmoc-primary);
+  color: #ffffff;
+}
+body.of-modern[data-of-palette='rojo'] .of-info-badge:hover i,
+body.of-modern[data-of-palette='rojo'] .of-info-wrap.of-open .of-info-badge i {
+  color: #fecaca;
+}
+body.of-modern[data-of-palette='rojo'] table.dataTable thead th {
+  background: #fef2f2 !important;
+  color: #991b1b !important;
+  border-bottom-color: #fecaca !important;
+}
+body.of-modern[data-of-palette='rojo'] table.dataTable tbody td {
+  color: #3b0a0a !important;
+  border-bottom-color: #ffe4e6 !important;
+}
+body.of-modern[data-of-palette='rojo'] table.dataTable tbody tr:hover {
+  background-color: #fff1f2 !important;
+}
+body.of-modern[data-of-palette='rojo'] .accordion-button {
+  background: #fff1f2 !important;
+  color: #7f1d1d !important;
+}
+body.of-modern[data-of-palette='rojo'] .accordion-button:not(.collapsed) {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+body.of-modern[data-of-palette='rojo'] .calculator-buttons .btn-secondary {
+  background: #fff1f2 !important;
+  border-color: #fca5a5 !important;
+  color: #7f1d1d !important;
+}
+body.of-modern[data-of-palette='rojo'] .footer-custom {
+  background: #fffafa !important;
+  border-top-color: #fecaca;
+  color: #9f3a3a !important;
+}
+body.of-modern[data-of-palette='rojo'] .footer-custom p {
+  color: #9f3a3a !important;
 }
 
 /* ============================================================================
@@ -551,7 +730,7 @@ body.of-modern #ofPmocTopbar {
   border-color: #94a3b8;
 }
 
-/* Selector compacto de 5 paletas de colores */
+/* Selector compacto de 6 paletas de colores */
 .of-palette-bar {
   display: inline-flex;
   align-items: center;
@@ -607,7 +786,7 @@ body.of-modern #ofPmocTopbar {
   padding: 8px 12px 0;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .of-tb-right .of-palette-btn span:not(.of-pal-dot) {
     display: none;
   }

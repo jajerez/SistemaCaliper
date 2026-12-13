@@ -22,6 +22,7 @@
     { id: 'openfields', label: 'OpenFields', dot: '#1b5e20', title: 'Paleta institucional OpenFields (Verde Bosque + Ámbar)' },
     { id: 'grafito', label: 'Grafito', dot: '#0f172a', title: 'Paleta Grafito Ejecutivo (Slate 900 + Bosque)' },
     { id: 'claro', label: 'Claro', dot: '#f8fafc', title: 'Paleta Clara Minimalista (Sidebar blanco + darkgreen)' },
+    { id: 'rojo', label: 'Rojo', dot: '#b91c1c', title: 'Paleta Rojo Carmesí (tonalidades rojas completas)' },
   ];
 
   var NAV_TABS = [
@@ -221,7 +222,7 @@
       '  </a>' +
       '</div>';
 
-    // Topbar blanco estilo SGUR-PMOC + 5 botones de paleta de colores
+    // Topbar blanco estilo SGUR-PMOC + 6 botones de paleta de colores
     var topbar = document.createElement('header');
     topbar.id = 'ofPmocTopbar';
     topbar.innerHTML =
