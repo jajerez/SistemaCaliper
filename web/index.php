@@ -1562,6 +1562,7 @@ Reportes Reales (zip)</button>
 
 <script type="text/javascript">
 var usuario = "<?php echo $usuario; ?>";
+window.caliperIsAnalyticsAdmin = <?php echo $esAdminAnalitica ? 'true' : 'false'; ?>;
 </script>
 <div class="overlay" id="overlay"></div>
 <div class="loading-spinner" id="loadingSpinner">
