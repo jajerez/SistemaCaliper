@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+Allow: /software-inventario-forestal/
+Allow: /forest-inventory-software/
+Allow: /software-inventario-florestal/
+Allow: /llms.txt
+
+Disallow: /auth/
+Disallow: /dao/
+Disallow: /analytics/
+Disallow: /Reportes/
+Disallow: /CapasUploaded/
+Disallow: /backup_lookfeel_clasico/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://ahusa.cl/sitemap.xml

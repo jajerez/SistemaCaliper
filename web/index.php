@@ -1,12 +1,21 @@
 <?php
     require_once __DIR__ . '/auth/security.php';
+    require_once __DIR__ . '/seo/seo_helpers.php';
+    require_once __DIR__ . '/analytics/schema.php';
+    require_once __DIR__ . '/analytics/auth_analytics.php';
     iniciarSesionSegura();
-?>
-<?php
-    if (isset($_SESSION['username'])) {
-    	$usuario = $_SESSION['username'];
-    } else {
-    	$usuario = '';
+
+    // Registra rastreos de Googlebot, Bingbot y bots IA (GPTBot, PerplexityBot) aunque no ejecuten JS
+    registrarBotSiAplica((string) ($_SERVER['REQUEST_URI'] ?? '/'), 'es');
+
+    $usuario = isset($_SESSION['username']) ? (string) $_SESSION['username'] : '';
+    $esAdminAnalitica = false;
+    if ($usuario !== '' && is_readable(__DIR__ . '/auth/db.php')) {
+        require __DIR__ . '/auth/db.php';
+        if (isset($conn) && $conn && empty($conn->connect_error)) {
+            $esAdminAnalitica = esAdminAnalitica($conn);
+            $conn->close();
+        }
     }
 ?>
 
@@ -18,10 +27,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#004600">
-    <title>Calyper - Procesador de Inventarios de Bosques Nativos y Plantaciones</title>
+    <title>Calyper — Software de Inventarios Forestales de Bosques Nativos y Plantaciones | OpenFields</title>
+    <meta name="description" content="Sistema Calyper de OpenFields SpA: valida y procesa inventarios forestales de plantaciones y bosques nativos multi-especie. Modelos DAP-Altura, Índice de Sitio, funciones de volumen y reportes Excel/PDF.">
+    <meta name="keywords" content="software inventario forestal, forest inventory software, inventario florestal, modelos DAP altura, indice de sitio, ecuaciones de volumen, bosque nativo, plantaciones pino eucalipto, OpenFields Calyper">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://ahusa.cl/">
+    <link rel="alternate" hreflang="es" href="https://ahusa.cl/software-inventario-forestal/">
+    <link rel="alternate" hreflang="en" href="https://ahusa.cl/forest-inventory-software/">
+    <link rel="alternate" hreflang="pt" href="https://ahusa.cl/software-inventario-florestal/">
+    <link rel="alternate" hreflang="x-default" href="https://ahusa.cl/">
+
+    <!-- Open Graph / LinkedIn / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sistema Calyper · OpenFields SpA">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:title" content="Sistema Calyper — Procesador de Inventarios Forestales | OpenFields">
+    <meta property="og:description" content="Plataforma web de biometría e inventarios forestales (+2.000.000 ha procesadas). Validación Excel, modelos DAP-Altura, Índice de Sitio y reportes automáticos.">
+    <meta property="og:url" content="https://ahusa.cl/">
+    <meta property="og:image" content="https://ahusa.cl/imagenes/Bosque%20con%20logo%20Openfields.PNG">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Sistema Calyper — Forest Inventory Software | OpenFields">
+    <meta name="twitter:description" content="Validate and process forest inventories for timber plantations and multi-species native forests online.">
+    <meta name="twitter:image" content="https://ahusa.cl/imagenes/Bosque%20con%20logo%20Openfields.PNG">
+
+<?php echo caliperRenderAnalyticsHeadTags(); ?>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sistema Calyper — OpenFields","applicationCategory":"BusinessApplication","operatingSystem":"Web Browser","inLanguage":["es","en","pt"],"url":"https://ahusa.cl/","image":"https://ahusa.cl/imagenes/Bosque%20con%20logo%20Openfields.PNG","description":"Web platform for forest inventory validation, DBH-Height modeling, Site Index curves, timber volume calculation, and PDF/Excel forestry reports.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"OpenFields SpA","url":"https://ahusa.cl/","email":"contacto@ahusa.cl","sameAs":["https://www.linkedin.com/company/openfields"]}}</script>
 
     <!-- Favicon -->
-    <link rel="icon" href="iconos\Caliper_valida.ico" type="image/x-icon">
+    <link rel="icon" href="iconos/Caliper_valida.ico" type="image/x-icon">
 
     <!-- CSS Core -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -129,6 +164,9 @@
 									echo "<li><a class='dropdown-item' href='auth/login.php'><i class='fas fa-sign-in-alt mobile-nav-icon' aria-hidden='true'></i>Log In</a></li>";
 								} else {
 									echo "<li><a class='dropdown-item' href='#' data-of-theme-toggle><i class='fas fa-magic mobile-nav-icon' aria-hidden='true'></i><span>Vista Moderna</span></a></li>";
+									if ($esAdminAnalitica) {
+										echo "<li><a class='dropdown-item' href='analytics/dashboard.php'><i class='fas fa-chart-bar mobile-nav-icon' aria-hidden='true'></i><span>Analítica Tráfico</span></a></li>";
+									}
 									echo "<li><hr class='dropdown-divider'></li>";
 									echo "<li><a class='dropdown-item' href='auth/logout.php'><i class='fas fa-sign-out-alt mobile-nav-icon' aria-hidden='true'></i>Salir</a></li>";
 								}
@@ -143,6 +181,14 @@
                                 <span>Vista Moderna</span>
                             </button>
                         </li>
+                        <?php if ($esAdminAnalitica) : ?>
+                        <li class="nav-item d-flex align-items-center ms-md-2">
+                            <a href="analytics/dashboard.php" class="of-theme-toggle-btn" title="Dashboard privado de tráfico mundial y SEO" style="text-decoration:none;">
+                                <i class="fas fa-globe" aria-hidden="true"></i>
+                                <span>Analítica</span>
+                            </a>
+                        </li>
+                        <?php endif; ?>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -1510,6 +1556,8 @@ Reportes Reales (zip)</button>
     </div> <!-- FIN Segundo Pop-up Modo Aprendiz -->
     <?php endif; ?>
 
+    <!-- Tracker mundial de tráfico y conversiones (MySQL) -->
+    <script src="analytics/traffic_tracker.js?v=<?php echo filemtime(__DIR__ . '/analytics/traffic_tracker.js'); ?>" defer></script>
 </body>
 
 <script type="text/javascript">
@@ -1525,7 +1573,12 @@ var usuario = "<?php echo $usuario; ?>";
 <!-- Footer *********************************************************-->
 <footer class="footer-custom text-white text-center py-3">
     <div class="container">
-        <p>&copy; 2023 Openfields. Todos los derechos reservados.</p>
+        <p class="mb-1">&copy; <?php echo date('Y'); ?> OpenFields SpA. Todos los derechos reservados.</p>
+        <p class="mb-0" style="font-size: 0.8rem; opacity: 0.9;">
+            <a href="/software-inventario-forestal/" style="color:#d9f9e6; text-decoration:none; margin:0 8px;">ES · Inventario Forestal</a> |
+            <a href="/forest-inventory-software/" style="color:#d9f9e6; text-decoration:none; margin:0 8px;">EN · Forest Inventory Software</a> |
+            <a href="/software-inventario-florestal/" style="color:#d9f9e6; text-decoration:none; margin:0 8px;">PT · Inventário Florestal</a>
+        </p>
     </div>
 </footer>
 

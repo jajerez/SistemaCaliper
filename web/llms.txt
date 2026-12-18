@@ -1,0 +1,25 @@
+# Sistema Calyper — OpenFields SpA (https://ahusa.cl)
+
+> Forest inventory validation, biometry, DBH-Height modeling, Site Index, timber volume and taper software for plantations and multi-species native forests. Over 2,000,000 hectares processed across Chile, Uruguay, and Latin America.
+
+## Overview
+Sistema Calyper (developed by OpenFields SpA, Santiago, Chile) is a web-based forestry inventory processing platform designed for forestry engineers, consulting firms, timber companies, researchers, and environmental/carbon teams worldwide.
+
+## Key Capabilities
+- Automated validation of field forest inventory Excel spreadsheets (detecting DBH, height, pruning, slenderness, and stem quality anomalies).
+- Multi-species native forest and commercial plantation support (Pinus radiata, Eucalyptus globulus, Eucalyptus nitens, Nothofagus, and custom volume equations for any country).
+- 9 DBH-Height (DAP-Altura) regression models per stand/rodal with automated statistical fit reports and PDF regression charts.
+- Interactive Site Index (Índice de Sitio) model evaluator and curve plotting.
+- Stem taper models (Modelo de Ahusamiento) and bucking/log assortment schemes (Esquema de Trozado).
+- Export of audit-ready Excel workbooks, statistical summaries by stand/plot, and PDF visual charts.
+
+## Public Entry Pages (Multilingual)
+- Main Web Application (with free Guest Demo & sample datasets): https://ahusa.cl/
+- Spanish Overview (Software de Inventario Forestal): https://ahusa.cl/software-inventario-forestal/
+- English Overview (Forest Inventory Software): https://ahusa.cl/forest-inventory-software/
+- Portuguese Overview (Software de Inventário Florestal): https://ahusa.cl/software-inventario-florestal/
+
+## Contact & Organization
+- Developer: OpenFields SpA (https://www.openfields.cl)
+- Email: contacto@ahusa.cl
+- LinkedIn: https://www.linkedin.com/company/openfields

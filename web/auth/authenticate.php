@@ -23,11 +23,11 @@ try {
         throw new Exception('Usuario o contraseña incorrecta.');
     }
 
-    $stmt = $conn->prepare("SELECT id, username, password FROM usuarios WHERE username = ? AND is_active = 1");
+    $stmt = $conn->prepare("SELECT id, username, email, password FROM usuarios WHERE (username = ? OR email = ?) AND is_active = 1 LIMIT 1");
     if ($stmt === false) {
         throw new Exception('Error interno al procesar el inicio de sesión.');
     }
-    $stmt->bind_param("s", $username);
+    $stmt->bind_param("ss", $username, $username);
     $stmt->execute();
     $result = $stmt->get_result();
 
@@ -37,6 +37,7 @@ try {
             session_regenerate_id(true);
             $_SESSION['user_id']  = (int) $user['id'];
             $_SESSION['username'] = $user['username'];
+            $_SESSION['email']    = strtolower(trim((string) ($user['email'] ?? '')));
             $response['success']  = true;
             $response['message']  = 'Inicio de sesión exitoso.';
         } else {
