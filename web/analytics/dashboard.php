@@ -10,6 +10,7 @@ require_once __DIR__ . '/schema.php';
 $adminEmail = exigirAdminAnalitica($conn, false);
 asegurarTablasAnalitica($conn);
 $conn->close();
+$isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -198,6 +199,9 @@ $conn->close();
             margin-bottom: 6px;
         }
         .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.85rem; }
+        body.is-embed { background: transparent; }
+        body.is-embed .topbar { display: none; }
+        body.is-embed .wrap { max-width: 100%; padding: 6px 2px 16px; }
         @media (max-width: 1100px) {
             .kpi-grid { grid-template-columns: repeat(3, 1fr); }
             .grid-2, .grid-equal, .seo-links { grid-template-columns: 1fr; }
@@ -208,7 +212,7 @@ $conn->close();
         }
     </style>
 </head>
-<body>
+<body class="<?php echo $isEmbed ? 'is-embed' : ''; ?>">
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand">
@@ -685,7 +689,21 @@ $conn->close();
             });
         });
 
-        loadStats();
+        function notifyParentHeight() {
+            if (window.parent && window.parent !== window) {
+                const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                window.parent.postMessage({ type: 'caliperAnalyticsHeight', height: h }, window.location.origin);
+            }
+        }
+
+        const _origRenderRecentTable = renderRecentTable;
+        renderRecentTable = function (filterText = '') {
+            _origRenderRecentTable(filterText);
+            setTimeout(notifyParentHeight, 60);
+        };
+
+        window.addEventListener('resize', () => setTimeout(notifyParentHeight, 80));
+        loadStats().finally(() => setTimeout(notifyParentHeight, 250));
     </script>
 </body>
 </html>

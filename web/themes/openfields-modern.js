@@ -70,6 +70,22 @@
     },
   ];
 
+  function getActiveNavTabs() {
+    var tabs = NAV_TABS.slice();
+    var isAnalyticsAdmin = Boolean(
+      window.caliperIsAnalyticsAdmin || document.querySelector('[data-tab="tab10"]')
+    );
+    if (isAnalyticsAdmin) {
+      tabs.push({
+        id: 'tab10',
+        label: 'Analítica Tráfico',
+        subtitle: 'Panel privado de tráfico mundial, SEO internacional y conversiones en vivo',
+        icon: 'fa-chart-bar',
+      });
+    }
+    return tabs;
+  }
+
   function getUsername() {
     if (typeof window.usuario === 'string' && window.usuario.trim()) {
       return window.usuario.trim();
@@ -125,8 +141,9 @@
       current = activeContent ? activeContent.id : 'tab1';
     }
 
-    var meta = NAV_TABS[0];
-    NAV_TABS.forEach(function (t) {
+    var activeTabs = getActiveNavTabs();
+    var meta = activeTabs[0];
+    activeTabs.forEach(function (t) {
       if (t.id === current) meta = t;
     });
 
@@ -160,7 +177,7 @@
     sidebar.id = 'ofPmocSidebar';
     sidebar.setAttribute('aria-label', 'Navegación moderna Calyper OpenFields');
 
-    var navHtml = NAV_TABS.map(function (t) {
+    var navHtml = getActiveNavTabs().map(function (t) {
       return (
         '<button type="button" class="of-sb-item" data-of-tab="' +
         t.id +
@@ -186,16 +203,6 @@
       );
     }).join('');
 
-    var isAnalyticsAdmin = Boolean(
-      window.caliperIsAnalyticsAdmin || document.querySelector('a[href="analytics/dashboard.php"]')
-    );
-    var adminNavLinkHtml = isAnalyticsAdmin
-      ? '<a href="analytics/dashboard.php" class="of-sb-item" style="text-decoration:none;"><i class="fas fa-globe" aria-hidden="true"></i><span>Analítica Tráfico</span></a>'
-      : '';
-    var adminTopBtnHtml = isAnalyticsAdmin
-      ? '  <a href="analytics/dashboard.php" class="of-tb-classic-btn" style="text-decoration:none;" title="Dashboard privado de tráfico mundial y SEO"><i class="fas fa-globe" aria-hidden="true"></i><span>Analítica</span></a>'
-      : '';
-
     sidebar.innerHTML =
       '<div class="of-sb-brand">' +
       '  <div class="of-sb-brand-stack">' +
@@ -216,7 +223,6 @@
       '</div>' +
       '<nav class="of-sb-nav">' +
       navHtml +
-      adminNavLinkHtml +
       '</nav>' +
       '<div class="of-sb-footer">' +
       '  <div class="of-sb-user-card">' +
@@ -255,7 +261,6 @@
       '</span>' +
       '    <button type="button" id="ofTbCopyBtn" class="of-tb-copy-btn" title="Copiar identificador de usuario"><i class="fas fa-copy" aria-hidden="true"></i></button>' +
       '  </div>' +
-      adminTopBtnHtml +
       '  <button type="button" class="of-tb-classic-btn" data-of-theme-toggle title="Volver al diseño clásico original">' +
       '    <i class="fas fa-undo-alt" aria-hidden="true"></i><span>Vista Clásica</span>' +
       '  </button>' +

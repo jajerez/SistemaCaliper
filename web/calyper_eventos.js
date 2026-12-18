@@ -67,7 +67,8 @@ function initMobileNavigation() {
         tab3: 'Modelo de Sitio',
         tab5: 'Esquema Trozado',
         tab6: 'Modelos de Ahusamiento',
-        tab7: 'Acerca de Calyper'
+        tab7: 'Acerca de Calyper',
+        tab10: 'Analítica Tráfico'
     };
 
     // Ajusta dinámicamente el espaciado superior del body al alto real del encabezado fijo móvil

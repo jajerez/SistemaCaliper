@@ -152,6 +152,11 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#" data-tab="tab7" onclick="openTab('tab7'); return false;"><i class="fas fa-info-circle mobile-nav-icon" aria-hidden="true"></i>Acerca de Calyper</a>
                         </li>
+                        <?php if ($esAdminAnalitica) : ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-tab="tab10" onclick="openTab('tab10'); return false;"><i class="fas fa-chart-bar mobile-nav-icon" aria-hidden="true"></i>Analítica Tráfico</a>
+                        </li>
+                        <?php endif; ?>
                         <li class="nav-item dropdown caliper-auth-item">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
@@ -164,9 +169,6 @@
 									echo "<li><a class='dropdown-item' href='auth/login.php'><i class='fas fa-sign-in-alt mobile-nav-icon' aria-hidden='true'></i>Log In</a></li>";
 								} else {
 									echo "<li><a class='dropdown-item' href='#' data-of-theme-toggle><i class='fas fa-magic mobile-nav-icon' aria-hidden='true'></i><span>Vista Moderna</span></a></li>";
-									if ($esAdminAnalitica) {
-										echo "<li><a class='dropdown-item' href='analytics/dashboard.php'><i class='fas fa-chart-bar mobile-nav-icon' aria-hidden='true'></i><span>Analítica Tráfico</span></a></li>";
-									}
 									echo "<li><hr class='dropdown-divider'></li>";
 									echo "<li><a class='dropdown-item' href='auth/logout.php'><i class='fas fa-sign-out-alt mobile-nav-icon' aria-hidden='true'></i>Salir</a></li>";
 								}
@@ -181,14 +183,6 @@
                                 <span>Vista Moderna</span>
                             </button>
                         </li>
-                        <?php if ($esAdminAnalitica) : ?>
-                        <li class="nav-item d-flex align-items-center ms-md-2">
-                            <a href="analytics/dashboard.php" class="of-theme-toggle-btn" title="Dashboard privado de tráfico mundial y SEO" style="text-decoration:none;">
-                                <i class="fas fa-globe" aria-hidden="true"></i>
-                                <span>Analítica</span>
-                            </a>
-                        </li>
-                        <?php endif; ?>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -225,6 +219,12 @@
                         <i class="fas fa-info-circle" aria-hidden="true"></i>
                         <span>Acerca de</span>
                     </button>
+                    <?php if ($esAdminAnalitica) : ?>
+                    <button type="button" class="mobile-top-tab" data-tab="tab10" onclick="openTab('tab10')">
+                        <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                        <span>Analítica</span>
+                    </button>
+                    <?php endif; ?>
                 </nav>
             </div>
         </div>
@@ -1380,6 +1380,52 @@
                 </div>
             </div>
         </div> <!-- FIN Contenido de la pestaña resultados -->
+
+        <?php if ($esAdminAnalitica) : ?>
+        <!-- tab10.- Pestaña exclusiva de Analítica Mundial & SEO (solo admins OpenFields) -->
+        <div class="container">
+            <div class="content" id="tab10">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h4 class="mb-0"><b>Analítica Mundial y SEO — OpenFields Calyper</b></h4>
+                    <a href="analytics/dashboard.php" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i> Pantalla completa
+                    </a>
+                </div>
+                <iframe
+                    id="caliperAnalyticsFrame"
+                    data-src="analytics/dashboard.php?embed=1"
+                    src="about:blank"
+                    title="Dashboard de Analítica Mundial y SEO"
+                    style="width:100%; min-height:920px; border:0; border-radius:12px; background:transparent;"
+                ></iframe>
+            </div>
+        </div>
+        <script>
+            (function () {
+                function ensureAnalyticsFrameLoaded() {
+                    var frame = document.getElementById('caliperAnalyticsFrame');
+                    if (frame && frame.getAttribute('src') === 'about:blank') {
+                        frame.setAttribute('src', frame.getAttribute('data-src'));
+                    }
+                }
+                document.addEventListener('click', function (ev) {
+                    var trigger = ev.target && ev.target.closest ? ev.target.closest('[data-tab="tab10"], [data-of-tab="tab10"]') : null;
+                    if (trigger) {
+                        setTimeout(ensureAnalyticsFrameLoaded, 20);
+                    }
+                });
+                window.addEventListener('message', function (ev) {
+                    if (ev.origin !== window.location.origin) return;
+                    if (ev.data && ev.data.type === 'caliperAnalyticsHeight' && ev.data.height) {
+                        var frame = document.getElementById('caliperAnalyticsFrame');
+                        if (frame) {
+                            frame.style.height = Math.max(760, Number(ev.data.height) + 28) + 'px';
+                        }
+                    }
+                });
+            })();
+        </script>
+        <?php endif; ?>
     </form>
 
     <!-- Scripts java -->
