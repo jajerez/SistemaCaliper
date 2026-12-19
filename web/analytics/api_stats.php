@@ -2,6 +2,8 @@
 /**
  * API privada de analítica de tráfico para SistemaCaliper (ahusa.cl).
  * Acceso EXCLUSIVO para jcjerezt@openfields.cl y juanuco.jb@gmail.com.
+ * Soporta filtros cruzados interactivos estilo Power BI (canal, país, dispositivo,
+ * idioma, página, evento, fecha exacta y tipo de usuario) excluyendo tráfico propio de admins.
  */
 require_once dirname(__DIR__) . '/auth/db.php';
 require_once __DIR__ . '/auth_analytics.php';
@@ -10,9 +12,29 @@ require_once __DIR__ . '/schema.php';
 $adminEmail = exigirAdminAnalitica($conn, true);
 asegurarTablasAnalitica($conn);
 
-$range = strtolower(trim((string) ($_GET['range'] ?? '30d')));
-$bots  = strtolower(trim((string) ($_GET['bots'] ?? 'exclude')));
-$export = strtolower(trim((string) ($_GET['export'] ?? '')));
+$range    = strtolower(trim((string) ($_GET['range'] ?? '30d')));
+$bots     = strtolower(trim((string) ($_GET['bots'] ?? 'exclude')));
+$export   = strtolower(trim((string) ($_GET['export'] ?? '')));
+
+// Filtros cruzados interactivos (Power BI)
+$fChannel  = trim((string) ($_GET['channel'] ?? ''));
+$fCountry  = strtoupper(trim((string) ($_GET['country'] ?? '')));
+$fDevice   = trim((string) ($_GET['device'] ?? ''));
+$fLang     = strtolower(trim((string) ($_GET['lang'] ?? '')));
+$fPage     = trim((string) ($_GET['page'] ?? ''));
+$fEvent    = trim((string) ($_GET['event'] ?? ''));
+$fDate     = trim((string) ($_GET['date'] ?? ''));
+$fUserType = strtolower(trim((string) ($_GET['user_type'] ?? ''))); // '' | 'anonymous' | 'registered'
+
+if ($fDate !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fDate)) {
+    $fDate = '';
+}
+if ($fCountry !== '' && !preg_match('/^[A-Z]{2}$/', $fCountry)) {
+    $fCountry = '';
+}
+if (!in_array($fUserType, ['', 'anonymous', 'registered'], true)) {
+    $fUserType = '';
+}
 
 $today = date('Y-m-d');
 switch ($range) {
@@ -39,14 +61,96 @@ if (!in_array($bots, ['exclude', 'include', 'only'], true)) {
     $bots = 'exclude';
 }
 
-$botClause = '';
-if ($bots === 'exclude') {
-    $botClause = ' AND is_bot = 0';
-} elseif ($bots === 'only') {
-    $botClause = ' AND is_bot = 1';
+// Excluir únicamente tráfico generado por las cuentas administradoras (nunca por IP ni computador;
+// conserva tráfico anónimo/invitado y de cualquier otro usuario registrado).
+$adminIds        = obtenerIdentificadoresAdmins($conn);
+$escapedAdmins   = array_map(static fn($id) => "'" . $conn->real_escape_string($id) . "'", $adminIds);
+$adminUserClause = !empty($escapedAdmins)
+    ? ' AND LOWER(username) NOT IN (' . implode(',', $escapedAdmins) . ')'
+    : '';
+
+/**
+ * Construye dinámicamente cláusula WHERE + tipos + parámetros para soportar cross-filtering.
+ * Permite omitir la dimensión propia en el widget que la muestra si se desea, o aplicarla en todos.
+ */
+function buildFilterWhere(array $opts): array
+{
+    $where  = ['visit_date >= ?'];
+    $types  = 's';
+    $params = [$opts['startDate']];
+
+    if ($opts['bots'] === 'exclude') {
+        $where[] = 'is_bot = 0';
+    } elseif ($opts['bots'] === 'only') {
+        $where[] = 'is_bot = 1';
+    }
+
+    if ($opts['fChannel'] !== '') {
+        $where[]  = 'channel = ?';
+        $types   .= 's';
+        $params[] = $opts['fChannel'];
+    }
+    if ($opts['fCountry'] !== '') {
+        $where[]  = 'country_code = ?';
+        $types   .= 's';
+        $params[] = $opts['fCountry'];
+    }
+    if ($opts['fDevice'] !== '') {
+        $where[]  = 'device_type = ?';
+        $types   .= 's';
+        $params[] = $opts['fDevice'];
+    }
+    if ($opts['fLang'] !== '') {
+        $where[]  = "LOWER(LEFT(COALESCE(NULLIF(browser_lang,''), NULLIF(page_lang,''), 'desconocido'), 5)) = ?";
+        $types   .= 's';
+        $params[] = $opts['fLang'];
+    }
+    if ($opts['fPage'] !== '') {
+        $where[]  = 'page_path = ?';
+        $types   .= 's';
+        $params[] = $opts['fPage'];
+    }
+    if ($opts['fEvent'] !== '') {
+        $where[]  = 'event_type = ?';
+        $types   .= 's';
+        $params[] = $opts['fEvent'];
+    }
+    if ($opts['fDate'] !== '') {
+        $where[]  = 'visit_date = ?';
+        $types   .= 's';
+        $params[] = $opts['fDate'];
+    }
+    if ($opts['fUserType'] === 'anonymous') {
+        $where[] = "(username IS NULL OR username = '')";
+    } elseif ($opts['fUserType'] === 'registered') {
+        $where[] = "(username IS NOT NULL AND username <> '')";
+    }
+
+    $sqlWhere = implode(' AND ', $where) . $opts['adminUserClause'];
+    return [$sqlWhere, $types, $params];
 }
 
-// Exportación directa a CSV (Excel-friendly UTF-8 BOM)
+$filterOpts = [
+    'startDate'       => $startDate,
+    'bots'            => $bots,
+    'adminUserClause' => $adminUserClause,
+    'fChannel'        => $fChannel,
+    'fCountry'        => $fCountry,
+    'fDevice'         => $fDevice,
+    'fLang'           => $fLang,
+    'fPage'           => $fPage,
+    'fEvent'          => $fEvent,
+    'fDate'           => $fDate,
+    'fUserType'       => $fUserType,
+];
+
+[$whereAll, $typesAll, $paramsAll] = buildFilterWhere($filterOpts);
+
+// Cuando el usuario filtra explícitamente por un evento (ej. download_examples),
+// los gráficos por canal/país/dispositivo/página deben mostrar ese evento en vez de restringirse solo a pageview.
+$pageviewOnlyCondition = ($fEvent === '') ? " AND event_type IN ('pageview','bot_crawl')" : '';
+
+// Exportación directa a CSV respetando TODOS los filtros activos
 if ($export === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="calyper_trafico_' . $range . '_' . date('Ymd_His') . '.csv"');
@@ -64,12 +168,12 @@ if ($export === 'csv') {
                       utm_source, utm_medium, utm_campaign, device_type, browser,
                       os_name, is_bot, bot_name, username, ip_address
                FROM caliper_traffic_events
-               WHERE visit_date >= ? {$botClause}
+               WHERE {$whereAll}
                ORDER BY id DESC
                LIMIT 5000";
     $stmt = $conn->prepare($sqlCsv);
     if ($stmt) {
-        $stmt->bind_param('s', $startDate);
+        $stmt->bind_param($typesAll, ...$paramsAll);
         $stmt->execute();
         $res = $stmt->get_result();
         while ($row = $res->fetch_assoc()) {
@@ -100,34 +204,38 @@ function runQueryRows($conn, string $sql, string $types = '', array $params = []
     return $rows;
 }
 
-// 1. Resumen KPI principal (tráfico filtrado)
+// 1. Resumen KPI principal (con todos los filtros activos)
 $kpiRows = runQueryRows(
     $conn,
     "SELECT
-        SUM(CASE WHEN event_type IN ('pageview','bot_crawl') THEN 1 ELSE 0 END) AS pageviews,
+        SUM(CASE WHEN " . ($fEvent === '' ? "event_type IN ('pageview','bot_crawl')" : "1=1") . " THEN 1 ELSE 0 END) AS pageviews,
         COUNT(DISTINCT visitor_hash) AS unique_visitors,
         COUNT(DISTINCT CASE WHEN session_id <> '' THEN session_id ELSE visitor_hash END) AS sessions,
         COUNT(DISTINCT CASE WHEN country_code NOT IN ('XX','LO','') THEN country_code ELSE NULL END) AS countries_count,
-        SUM(CASE WHEN event_type IN ('pageview','bot_crawl') AND channel IN ('Orgánico (Buscador)','IA / LLM') THEN 1 ELSE 0 END) AS organic_ai_visits,
+        SUM(CASE WHEN " . ($fEvent === '' ? "event_type IN ('pageview','bot_crawl') AND " : "") . "channel IN ('Orgánico (Buscador)','IA / LLM') THEN 1 ELSE 0 END) AS organic_ai_visits,
         SUM(CASE WHEN event_type IN ('download_examples','download_templates','download_manual','download_forms','process_inventory','calc_site_index','register_click','cta_enter_app') THEN 1 ELSE 0 END) AS conversions
      FROM caliper_traffic_events
-     WHERE visit_date >= ? {$botClause}",
-    's',
-    [$startDate]
+     WHERE {$whereAll}",
+    $typesAll,
+    $paramsAll
 );
 $kpi = $kpiRows[0] ?? [];
 
-// Total rastreos de bots SEO/IA en el rango (siempre visible como KPI independiente)
+// Total rastreos de bots SEO/IA en el período (excluye siempre admins, independiente del filtro bots)
 $botTotalRows = runQueryRows(
     $conn,
-    "SELECT COUNT(*) AS bot_crawls FROM caliper_traffic_events WHERE visit_date >= ? AND is_bot = 1",
+    "SELECT COUNT(*) AS bot_crawls FROM caliper_traffic_events WHERE visit_date >= ? AND is_bot = 1 {$adminUserClause}",
     's',
     [$startDate]
 );
 $botCrawls = (int) ($botTotalRows[0]['bot_crawls'] ?? 0);
 
-// Usuarios registrados totales activos en Calyper (contexto de negocio)
-$regUsersRows = runQueryRows($conn, "SELECT COUNT(*) AS total FROM usuarios WHERE is_active = 1");
+// Usuarios registrados totales activos en Calyper (excluyendo admins para contar prospectos reales)
+$regUsersRows = runQueryRows(
+    $conn,
+    "SELECT COUNT(*) AS total FROM usuarios WHERE is_active = 1"
+    . (!empty($escapedAdmins) ? " AND LOWER(email) NOT IN (" . implode(',', $escapedAdmins) . ") AND LOWER(username) NOT IN (" . implode(',', $escapedAdmins) . ")" : "")
+);
 $registeredUsers = (int) ($regUsersRows[0]['total'] ?? 0);
 
 // 2. Evolución diaria
@@ -135,15 +243,15 @@ $daily = runQueryRows(
     $conn,
     "SELECT
         visit_date AS date,
-        SUM(CASE WHEN event_type IN ('pageview','bot_crawl') THEN 1 ELSE 0 END) AS pageviews,
+        SUM(CASE WHEN " . ($fEvent === '' ? "event_type IN ('pageview','bot_crawl')" : "1=1") . " THEN 1 ELSE 0 END) AS pageviews,
         COUNT(DISTINCT visitor_hash) AS unique_visitors,
         SUM(CASE WHEN event_type IN ('download_examples','download_templates','download_manual','process_inventory','calc_site_index','register_click','cta_enter_app') THEN 1 ELSE 0 END) AS conversions
      FROM caliper_traffic_events
-     WHERE visit_date >= ? {$botClause}
+     WHERE {$whereAll}
      GROUP BY visit_date
      ORDER BY visit_date ASC",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
 // 3. Canales de adquisición
@@ -153,29 +261,44 @@ $byChannel = runQueryRows(
             COUNT(*) AS visits,
             COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY channel
      ORDER BY visits DESC",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 4. Top Países
+// 4. Tipo de visitante (Anónimo/Invitado vs Otros usuarios registrados — admins excluidos)
+$byUserType = runQueryRows(
+    $conn,
+    "SELECT
+        CASE WHEN username IS NULL OR username = '' THEN 'anonymous' ELSE 'registered' END AS user_type,
+        COUNT(*) AS visits,
+        COUNT(DISTINCT visitor_hash) AS unique_visitors
+     FROM caliper_traffic_events
+     WHERE {$whereAll} {$pageviewOnlyCondition}
+     GROUP BY user_type
+     ORDER BY visits DESC",
+    $typesAll,
+    $paramsAll
+);
+
+// 5. Top Países
 $byCountry = runQueryRows(
     $conn,
     "SELECT country_code, country_name,
             COUNT(*) AS visits,
             COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY country_code, country_name
      ORDER BY visits DESC
      LIMIT 20",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 5. Top Páginas / Landings SEO
+// 6. Top Páginas / Landings SEO
 $byPage = runQueryRows(
     $conn,
     "SELECT page_path,
@@ -183,50 +306,50 @@ $byPage = runQueryRows(
             COUNT(*) AS visits,
             COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY page_path
      ORDER BY visits DESC
      LIMIT 20",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 6. Top Referrers
+// 7. Top Referrers
 $byReferrer = runQueryRows(
     $conn,
     "SELECT referrer_host, channel, COUNT(*) AS visits, COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY referrer_host, channel
      ORDER BY visits DESC
      LIMIT 20",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 7. Campañas UTM
+// 8. Campañas UTM
 $byUtm = runQueryRows(
     $conn,
     "SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS visits, COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND (utm_source <> '' OR utm_campaign <> '') {$botClause}
+     WHERE {$whereAll} AND (utm_source <> '' OR utm_campaign <> '')
      GROUP BY utm_source, utm_medium, utm_campaign
      ORDER BY visits DESC
      LIMIT 20",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 8. Dispositivos, Navegadores e Idiomas
+// 9. Dispositivos e Idiomas
 $byDevice = runQueryRows(
     $conn,
     "SELECT device_type, COUNT(*) AS visits
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY device_type
      ORDER BY visits DESC",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
 $byLanguage = runQueryRows(
@@ -234,27 +357,27 @@ $byLanguage = runQueryRows(
     "SELECT LOWER(LEFT(COALESCE(NULLIF(browser_lang,''), NULLIF(page_lang,''), 'desconocido'), 5)) AS lang,
             COUNT(*) AS visits
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND event_type IN ('pageview','bot_crawl') {$botClause}
+     WHERE {$whereAll} {$pageviewOnlyCondition}
      GROUP BY lang
      ORDER BY visits DESC
      LIMIT 12",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 9. Embudo de eventos / acciones clave
+// 10. Embudo de eventos / acciones clave
 $byEvent = runQueryRows(
     $conn,
     "SELECT event_type, COUNT(*) AS total, COUNT(DISTINCT visitor_hash) AS unique_visitors
      FROM caliper_traffic_events
-     WHERE visit_date >= ? {$botClause}
+     WHERE {$whereAll}
      GROUP BY event_type
      ORDER BY total DESC",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
 
-// 10. Actividad de Bots SEO e IA (Googlebot, Bingbot, GPTBot, PerplexityBot...)
+// 11. Actividad de Bots SEO e IA (Googlebot, Bingbot, GPTBot, PerplexityBot...)
 $botActivity = runQueryRows(
     $conn,
     "SELECT COALESCE(NULLIF(bot_name,''), 'Bot') AS bot_name,
@@ -262,7 +385,7 @@ $botActivity = runQueryRows(
             COUNT(DISTINCT page_path) AS pages_crawled,
             MAX(created_at) AS last_seen
      FROM caliper_traffic_events
-     WHERE visit_date >= ? AND is_bot = 1
+     WHERE visit_date >= ? AND is_bot = 1 {$adminUserClause}
      GROUP BY bot_name
      ORDER BY hits DESC
      LIMIT 15",
@@ -270,7 +393,7 @@ $botActivity = runQueryRows(
     [$startDate]
 );
 
-// 11. Últimas 60 visitas / eventos en vivo
+// 12. Últimas 60 visitas / eventos en vivo
 $recent = runQueryRows(
     $conn,
     "SELECT id, created_at, event_type, page_path, page_lang, browser_lang,
@@ -278,26 +401,12 @@ $recent = runQueryRows(
             utm_source, utm_campaign, device_type, browser, os_name,
             is_bot, bot_name, username, ip_address, meta_json
      FROM caliper_traffic_events
-     WHERE visit_date >= ? {$botClause}
+     WHERE {$whereAll}
      ORDER BY id DESC
      LIMIT 60",
-    's',
-    [$startDate]
+    $typesAll,
+    $paramsAll
 );
-
-// 12. Referencia histórica de la tabla antigua visitas_diarias (si existe)
-$legacyRows = [];
-$chkLegacy = @$conn->query("SHOW TABLES LIKE 'visitas_diarias'");
-if ($chkLegacy && $chkLegacy->num_rows > 0) {
-    $legacyRows = runQueryRows(
-        $conn,
-        "SELECT tipo_visita, SUM(cantidad) AS total
-         FROM visitas_diarias
-         WHERE aplicacion = 'CalyperAhusa'
-         GROUP BY tipo_visita
-         ORDER BY total DESC"
-    );
-}
 
 $conn->close();
 
@@ -309,6 +418,14 @@ echo json_encode([
         'startDate' => $startDate,
         'endDate'   => $today,
         'bots'      => $bots,
+        'channel'   => $fChannel,
+        'country'   => $fCountry,
+        'device'    => $fDevice,
+        'lang'      => $fLang,
+        'page'      => $fPage,
+        'event'     => $fEvent,
+        'date'      => $fDate,
+        'user_type' => $fUserType,
     ],
     'summary' => [
         'pageviews'          => (int) ($kpi['pageviews'] ?? 0),
@@ -322,6 +439,7 @@ echo json_encode([
     ],
     'daily'       => $daily,
     'byChannel'   => $byChannel,
+    'byUserType'  => $byUserType,
     'byCountry'   => $byCountry,
     'byPage'      => $byPage,
     'byReferrer'  => $byReferrer,
@@ -331,5 +449,4 @@ echo json_encode([
     'byEvent'     => $byEvent,
     'botActivity' => $botActivity,
     'recent'      => $recent,
-    'legacy'      => $legacyRows,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

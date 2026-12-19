@@ -1,6 +1,6 @@
 <?php
 /**
- * Dashboard Ejecutivo de Tráfico Mundial & SEO — Sistema Calyper (ahusa.cl)
+ * Dashboard Ejecutivo Interactivo (estilo Power BI) de Tráfico Mundial & SEO — Sistema Calyper (ahusa.cl)
  * Acceso EXCLUSIVO para: jcjerezt@openfields.cl y juanuco.jb@gmail.com
  */
 require_once dirname(__DIR__) . '/auth/db.php';
@@ -94,7 +94,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
         .btn-outline.active { background: var(--forest); color: #fff; border-color: var(--forest); }
 
-        .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+        .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; transition: opacity 0.15s; }
+        .wrap.is-loading { opacity: 0.72; }
         .toolbar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -107,6 +108,46 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             flex-wrap: wrap;
         }
         .pill-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+        /* Barra de filtros cruzados activos estilo Power BI */
+        .active-filters-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #eef8f1;
+            border: 1px solid #a7dfc0;
+            border-radius: 12px;
+            padding: 9px 14px;
+        }
+        .active-filters-bar.visible { display: flex; }
+        .filter-chips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--forest);
+            color: #fff;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .filter-chip:hover { background: #14532d; }
+        .clear-filters-btn {
+            background: #fff;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -118,13 +159,18 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             border-radius: 14px;
             padding: 16px;
             box-shadow: 0 2px 10px rgba(15, 61, 36, 0.03);
+            transition: border-color 0.15s, transform 0.12s;
         }
+        .kpi.clickable { cursor: pointer; }
+        .kpi.clickable:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .kpi.selected { border-color: var(--accent); background: #f0fdf4; box-shadow: 0 0 0 2px rgba(21,128,61,0.18); }
         .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
         .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--forest); margin: 4px 0 2px; line-height: 1.1; }
         .kpi-sub { font-size: 0.74rem; color: var(--muted); }
 
         .grid-2 { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 16px; }
         .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -141,8 +187,17 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             flex-wrap: wrap;
         }
         .card-head h2 { font-size: 0.96rem; font-weight: 800; color: var(--forest); }
-        .card-head small { font-size: 0.76rem; color: var(--muted); }
-        .chart-box { position: relative; height: 260px; width: 100%; }
+        .card-head small { font-size: 0.74rem; color: var(--muted); }
+        .hint-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .chart-box { position: relative; height: 255px; width: 100%; }
+        .chart-box canvas { cursor: pointer; }
 
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
@@ -155,7 +210,11 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             font-weight: 700;
             background: #f8fbf9;
         }
+        tr.clickable-row { cursor: pointer; transition: background 0.12s; }
+        tr.clickable-row:hover td { background: #eff8f2; }
+        tr.clickable-row.selected-row td { background: #dcfce7; font-weight: 700; }
         tr:hover td { background: #f8fbf9; }
+
         .tag {
             display: inline-block;
             padding: 2px 8px;
@@ -204,7 +263,7 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         body.is-embed .wrap { max-width: 100%; padding: 6px 2px 16px; }
         @media (max-width: 1100px) {
             .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-            .grid-2, .grid-equal, .seo-links { grid-template-columns: 1fr; }
+            .grid-2, .grid-equal, .grid-3, .seo-links { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -219,7 +278,7 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                 <img src="/imagenes/LogoOpenfields.png" alt="OpenFields">
                 <div>
                     <h1>Analítica Mundial &amp; SEO — Sistema Calyper</h1>
-                    <small>Panel privado OpenFields · ahusa.cl (MySQL en vivo)</small>
+                    <small>Panel interactivo privado OpenFields · ahusa.cl (MySQL en vivo)</small>
                 </div>
             </div>
             <div class="top-actions">
@@ -230,8 +289,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         </div>
     </header>
 
-    <main class="wrap">
-        <!-- Barra de filtros -->
+    <main class="wrap" id="dashboardWrap">
+        <!-- Barra de filtros principales -->
         <section class="toolbar">
             <div class="pill-group" id="rangeButtons">
                 <span style="font-size:.76rem;font-weight:700;color:var(--muted);margin-right:4px;">Período:</span>
@@ -242,6 +301,9 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                 <button class="btn btn-outline" data-range="all">Todo</button>
             </div>
             <div class="pill-group">
+                <span class="tag tag-gray" title="Se excluye únicamente el tráfico de las cuentas jcjerezt@openfields.cl y juanuco.jb@gmail.com; visitas anónimas y de otros usuarios se mantienen incluso desde la misma IP.">
+                    Sin tráfico admin (solo prospectos)
+                </span>
                 <select id="botFilter" class="btn btn-outline" aria-label="Filtro de bots">
                     <option value="exclude">Solo personas (sin bots)</option>
                     <option value="include">Personas + Bots SEO/IA</option>
@@ -252,10 +314,16 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             </div>
         </section>
 
+        <!-- Barra dinámica de filtros cruzados estilo Power BI -->
+        <section class="active-filters-bar" id="activeFiltersBar" aria-live="polite">
+            <div class="filter-chips" id="activeFilterChips"></div>
+            <button type="button" class="clear-filters-btn" id="clearAllFiltersBtn">✕ Limpiar todos los filtros</button>
+        </section>
+
         <!-- Tarjetas KPI -->
         <section class="kpi-grid">
             <div class="kpi">
-                <div class="kpi-label">Visitas (Pageviews)</div>
+                <div class="kpi-label">Visitas</div>
                 <div class="kpi-value" id="kpiPageviews">—</div>
                 <div class="kpi-sub" id="kpiRangeLabel">Cargando…</div>
             </div>
@@ -269,20 +337,20 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                 <div class="kpi-value" id="kpiCountries">—</div>
                 <div class="kpi-sub">Alcance internacional</div>
             </div>
-            <div class="kpi">
+            <div class="kpi clickable" id="kpiCardOrganic" title="Clic para filtrar solo visitas de Buscadores Orgánicos">
                 <div class="kpi-label">Buscadores + IA</div>
                 <div class="kpi-value" id="kpiOrganicAi">—</div>
-                <div class="kpi-sub">Google, Bing, ChatGPT, Perplexity</div>
+                <div class="kpi-sub">Clic para filtrar Orgánico</div>
             </div>
             <div class="kpi">
                 <div class="kpi-label">Acciones Clave</div>
                 <div class="kpi-value" id="kpiConversions">—</div>
                 <div class="kpi-sub">Descargas, procesos, registros</div>
             </div>
-            <div class="kpi">
+            <div class="kpi clickable" id="kpiCardBots" title="Clic para alternar vista de Bots SEO/IA">
                 <div class="kpi-label">Rastreo Bots SEO/IA</div>
                 <div class="kpi-value" id="kpiBots">—</div>
-                <div class="kpi-sub" id="kpiRegUsers">Cuentas activas: —</div>
+                <div class="kpi-sub" id="kpiRegUsers">Otros usuarios activos: —</div>
             </div>
         </section>
 
@@ -291,25 +359,50 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             <div class="card">
                 <div class="card-head">
                     <h2>Evolución Diaria del Tráfico</h2>
-                    <small>Visitas vs Visitantes Únicos</small>
+                    <span class="hint-pill">Clic en un día para filtrar</span>
                 </div>
                 <div class="chart-box"><canvas id="chartDaily"></canvas></div>
             </div>
             <div class="card">
                 <div class="card-head">
                     <h2>Canales de Adquisición</h2>
-                    <small>Desde dónde llegan las visitas</small>
+                    <span class="hint-pill">Clic en porción para filtrar</span>
                 </div>
                 <div class="chart-box"><canvas id="chartChannels"></canvas></div>
             </div>
         </section>
 
-        <!-- Gráficos Fila 2 -->
+        <!-- Gráficos Fila 2 (3 segmentos interactivos: Audiencia, Dispositivos, Idiomas) -->
+        <section class="grid-3">
+            <div class="card">
+                <div class="card-head">
+                    <h2>Tipo de Visitante</h2>
+                    <span class="hint-pill">Clic para filtrar</span>
+                </div>
+                <div class="chart-box" style="height:215px;"><canvas id="chartUserTypes"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Dispositivos</h2>
+                    <span class="hint-pill">Clic para filtrar</span>
+                </div>
+                <div class="chart-box" style="height:215px;"><canvas id="chartDevices"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2>Idiomas del Navegador</h2>
+                    <span class="hint-pill">Clic en barra para filtrar</span>
+                </div>
+                <div class="chart-box" style="height:215px;"><canvas id="chartLanguages"></canvas></div>
+            </div>
+        </section>
+
+        <!-- Tablas Interactivas: Países y Páginas -->
         <section class="grid-equal">
             <div class="card">
                 <div class="card-head">
                     <h2>Top Países del Mundo</h2>
-                    <small>Geolocalización automática con caché MySQL</small>
+                    <span class="hint-pill">Clic en país para filtrar</span>
                 </div>
                 <div class="table-wrap">
                     <table id="tableCountries">
@@ -320,22 +413,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             </div>
             <div class="card">
                 <div class="card-head">
-                    <h2>Dispositivos e Idiomas del Navegador</h2>
-                    <small>Para priorizar campañas ES / EN / PT</small>
-                </div>
-                <div class="grid-equal" style="gap:12px;">
-                    <div class="chart-box" style="height:210px;"><canvas id="chartDevices"></canvas></div>
-                    <div class="chart-box" style="height:210px;"><canvas id="chartLanguages"></canvas></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Tablas SEO, Referrers y Conversiones -->
-        <section class="grid-equal">
-            <div class="card">
-                <div class="card-head">
                     <h2>Top Páginas y Landings SEO</h2>
-                    <small>Rendimiento por idioma (ES / EN / PT)</small>
+                    <span class="hint-pill">Clic en página para filtrar</span>
                 </div>
                 <div class="table-wrap">
                     <table id="tablePages">
@@ -344,25 +423,14 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                     </table>
                 </div>
             </div>
-            <div class="card">
-                <div class="card-head">
-                    <h2>Top Orígenes (Referrers) y Campañas UTM</h2>
-                    <small>Sitios, redes y campañas que envían tráfico</small>
-                </div>
-                <div class="table-wrap">
-                    <table id="tableReferrers">
-                        <thead><tr><th>Origen / Referrer</th><th>Canal</th><th>Visitas</th></tr></thead>
-                        <tbody><tr><td colspan="3" class="empty">Cargando…</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
         </section>
 
+        <!-- Tablas Interactivas: Embudo de Eventos, Referrers y Bots -->
         <section class="grid-equal">
             <div class="card">
                 <div class="card-head">
                     <h2>Embudo de Interacciones / Conversiones</h2>
-                    <small>Qué hacen los visitantes dentro de Calyper</small>
+                    <span class="hint-pill">Clic en evento para filtrar</span>
                 </div>
                 <div class="table-wrap">
                     <table id="tableEvents">
@@ -373,15 +441,28 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             </div>
             <div class="card">
                 <div class="card-head">
-                    <h2>Rastreo de Motores de Búsqueda y Bots IA</h2>
-                    <small>Googlebot, Bingbot, GPTBot, PerplexityBot</small>
+                    <h2>Top Orígenes (Referrers) y Campañas UTM</h2>
+                    <span class="hint-pill">Clic en canal para filtrar</span>
                 </div>
                 <div class="table-wrap">
-                    <table id="tableBots">
-                        <thead><tr><th>Bot / Motor</th><th>Hits</th><th>Páginas</th><th>Última visita</th></tr></thead>
-                        <tbody><tr><td colspan="4" class="empty">Aún sin rastreos registrados en este período</td></tr></tbody>
+                    <table id="tableReferrers">
+                        <thead><tr><th>Origen / Referrer</th><th>Canal</th><th>Visitas</th></tr></thead>
+                        <tbody><tr><td colspan="3" class="empty">Cargando…</td></tr></tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Rastreo de Motores de Búsqueda y Bots IA</h2>
+                <small>Googlebot, Bingbot, GPTBot, PerplexityBot (indexación automática)</small>
+            </div>
+            <div class="table-wrap">
+                <table id="tableBots">
+                    <thead><tr><th>Bot / Motor</th><th>Hits</th><th>Páginas</th><th>Última visita</th></tr></thead>
+                    <tbody><tr><td colspan="4" class="empty">Aún sin rastreos registrados en este período</td></tr></tbody>
+                </table>
             </div>
         </section>
 
@@ -417,7 +498,7 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         <section class="card">
             <div class="card-head">
                 <h2>Últimas 60 Visitas y Eventos en Vivo</h2>
-                <input type="search" id="liveSearch" class="search-input" placeholder="Filtrar por país, página, canal, usuario…">
+                <input type="search" id="liveSearch" class="search-input" placeholder="Buscar texto en la tabla…">
             </div>
             <div class="table-wrap">
                 <table id="tableRecent">
@@ -445,6 +526,19 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         let recentCache = [];
         const charts = {};
 
+        // Estado de filtros cruzados estilo Power BI
+        const crossFilters = {
+            channel: '',
+            country: '',
+            countryLabel: '',
+            device: '',
+            lang: '',
+            page: '',
+            event: '',
+            date: '',
+            user_type: '',
+        };
+
         const EVENT_LABELS = {
             pageview: 'Visita a página',
             bot_crawl: 'Rastreo Bot SEO/IA',
@@ -459,6 +553,11 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             login_click: 'Clic Login',
             register_click: 'Clic Registro',
             tab_switch: 'Cambio de pestaña',
+        };
+
+        const USER_TYPE_LABELS = {
+            anonymous: 'Anónimo (Invitado)',
+            registered: 'Otros usuarios registrados',
         };
 
         function esc(str) {
@@ -483,24 +582,117 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             return `<span class="tag tag-gray">${esc(channel || 'Directo')}</span>`;
         }
 
-        function renderChart(id, type, data, options = {}) {
+        function toggleCrossFilter(key, value, extraLabel = '') {
+            if (!value) return;
+            if (crossFilters[key] === value) {
+                crossFilters[key] = '';
+                if (key === 'country') crossFilters.countryLabel = '';
+            } else {
+                crossFilters[key] = value;
+                if (key === 'country') crossFilters.countryLabel = extraLabel || value;
+            }
+            renderActiveFilterChips();
+            loadStats();
+        }
+
+        function clearAllCrossFilters() {
+            Object.keys(crossFilters).forEach(k => { crossFilters[k] = ''; });
+            renderActiveFilterChips();
+            loadStats();
+        }
+
+        function renderActiveFilterChips() {
+            const bar = document.getElementById('activeFiltersBar');
+            const container = document.getElementById('activeFilterChips');
+            const labels = [
+                { key: 'channel', title: 'Canal', val: crossFilters.channel },
+                { key: 'country', title: 'País', val: crossFilters.country ? (crossFilters.countryLabel || crossFilters.country) : '' },
+                { key: 'user_type', title: 'Visitante', val: crossFilters.user_type ? (USER_TYPE_LABELS[crossFilters.user_type] || crossFilters.user_type) : '' },
+                { key: 'device', title: 'Dispositivo', val: crossFilters.device },
+                { key: 'lang', title: 'Idioma', val: crossFilters.lang ? crossFilters.lang.toUpperCase() : '' },
+                { key: 'page', title: 'Página', val: crossFilters.page },
+                { key: 'event', title: 'Evento', val: crossFilters.event ? (EVENT_LABELS[crossFilters.event] || crossFilters.event) : '' },
+                { key: 'date', title: 'Día', val: crossFilters.date },
+            ].filter(item => item.val);
+
+            document.getElementById('kpiCardOrganic').classList.toggle('selected', crossFilters.channel === 'Orgánico (Buscador)');
+            document.getElementById('kpiCardBots').classList.toggle('selected', currentBots === 'only');
+
+            if (!labels.length) {
+                bar.classList.remove('visible');
+                container.innerHTML = '';
+                return;
+            }
+
+            bar.classList.add('visible');
+            container.innerHTML =
+                '<span style="font-size:.75rem;font-weight:700;color:var(--forest);">Filtros activos:</span>' +
+                labels.map(l =>
+                    `<button type="button" class="filter-chip" data-remove-filter="${esc(l.key)}" title="Quitar filtro">${esc(l.title)}: ${esc(l.val)} &times;</button>`
+                ).join('');
+
+            container.querySelectorAll('[data-remove-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = btn.getAttribute('data-remove-filter');
+                    crossFilters[k] = '';
+                    if (k === 'country') crossFilters.countryLabel = '';
+                    renderActiveFilterChips();
+                    loadStats();
+                });
+            });
+        }
+
+        function buildQueryUrl(withCsv = false) {
+            const params = new URLSearchParams({
+                range: currentRange,
+                bots: currentBots,
+            });
+            ['channel', 'country', 'device', 'lang', 'page', 'event', 'date', 'user_type'].forEach(k => {
+                if (crossFilters[k]) params.set(k, crossFilters[k]);
+            });
+            if (withCsv) params.set('export', 'csv');
+            return `/analytics/api_stats.php?${params.toString()}`;
+        }
+
+        function renderChart(id, type, data, options = {}, onItemClick = null) {
             const ctx = document.getElementById(id);
             if (!ctx) return;
             if (charts[id]) charts[id].destroy();
-            charts[id] = new Chart(ctx, { type, data, options: { responsive: true, maintainAspectRatio: false, ...options } });
+            charts[id] = new Chart(ctx, {
+                type,
+                data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: onItemClick
+                        ? (_evt, elements) => {
+                            if (elements && elements.length > 0) {
+                                onItemClick(elements[0].index);
+                            }
+                        }
+                        : undefined,
+                    ...options,
+                },
+            });
+        }
+
+        function notifyParentHeight() {
+            if (window.parent && window.parent !== window) {
+                const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                window.parent.postMessage({ type: 'caliperAnalyticsHeight', height: h }, window.location.origin);
+            }
         }
 
         function renderRecentTable(filterText = '') {
             const q = filterText.trim().toLowerCase();
             const rows = q
-                ? recentCache.filter(r =>
-                    JSON.stringify(r).toLowerCase().includes(q)
-                )
+                ? recentCache.filter(r => JSON.stringify(r).toLowerCase().includes(q))
                 : recentCache;
 
             const tbody = document.querySelector('#tableRecent tbody');
             if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty">Sin registros para mostrar.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="empty">Sin registros para los filtros seleccionados.</td></tr>';
+                setTimeout(notifyParentHeight, 60);
                 return;
             }
             tbody.innerHTML = rows.map(r => {
@@ -518,17 +710,19 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                     <td><span class="tag tag-gray">${esc(evLabel)}</span></td>
                     <td>${dev}</td>
                     <td class="mono">${esc(r.browser_lang || r.page_lang || '—')}</td>
-                    <td>${r.username ? `<strong>${esc(r.username)}</strong>` : '<span style="color:var(--muted)">Invitado</span>'}</td>
+                    <td>${r.username ? `<strong>${esc(r.username)}</strong>` : '<span style="color:var(--muted)">Anónimo</span>'}</td>
                 </tr>`;
             }).join('');
+            setTimeout(notifyParentHeight, 60);
         }
 
         async function loadStats() {
-            const url = `/analytics/api_stats.php?range=${encodeURIComponent(currentRange)}&bots=${encodeURIComponent(currentBots)}`;
-            document.getElementById('csvBtn').href = `${url}&export=csv`;
+            const wrap = document.getElementById('dashboardWrap');
+            wrap.classList.add('is-loading');
+            document.getElementById('csvBtn').href = buildQueryUrl(true);
 
             try {
-                const res = await fetch(url, { credentials: 'same-origin' });
+                const res = await fetch(buildQueryUrl(false), { credentials: 'same-origin' });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
                     throw new Error(data.error || 'Error cargando analítica');
@@ -542,109 +736,204 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                 document.getElementById('kpiOrganicAi').textContent = s.organicAndAiVisits.toLocaleString('es-CL');
                 document.getElementById('kpiConversions').textContent = s.conversions.toLocaleString('es-CL');
                 document.getElementById('kpiBots').textContent = s.botCrawls.toLocaleString('es-CL');
-                document.getElementById('kpiRegUsers').textContent = `Cuentas activas: ${s.registeredUsers.toLocaleString('es-CL')}`;
+                document.getElementById('kpiRegUsers').textContent = `Otros usuarios activos: ${s.registeredUsers.toLocaleString('es-CL')}`;
                 document.getElementById('kpiRangeLabel').textContent = `${data.filters.startDate} → ${data.filters.endDate}`;
 
-                // Gráfico Diario
-                renderChart('chartDaily', 'line', {
-                    labels: (data.daily || []).map(d => d.date),
-                    datasets: [
-                        {
+                // 1. Gráfico Diario (clic en día filtra por fecha)
+                const dailyRows = data.daily || [];
+                renderChart(
+                    'chartDaily',
+                    'line',
+                    {
+                        labels: dailyRows.map(d => d.date),
+                        datasets: [
+                            {
+                                label: 'Visitas',
+                                data: dailyRows.map(d => Number(d.pageviews)),
+                                borderColor: '#15803d',
+                                backgroundColor: 'rgba(21,128,61,0.12)',
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                            },
+                            {
+                                label: 'Visitantes Únicos',
+                                data: dailyRows.map(d => Number(d.unique_visitors)),
+                                borderColor: '#0369a1',
+                                backgroundColor: 'rgba(3,105,161,0.08)',
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 3,
+                            },
+                        ],
+                    },
+                    {},
+                    (idx) => {
+                        const row = dailyRows[idx];
+                        if (row && row.date) toggleCrossFilter('date', row.date);
+                    }
+                );
+
+                // 2. Gráfico Canales (clic en porción filtra por canal)
+                const channelRows = data.byChannel || [];
+                const channelPalette = ['#15803d', '#0284c7', '#7c3aed', '#d97706', '#0f766e', '#64748b', '#dc2626'];
+                renderChart(
+                    'chartChannels',
+                    'doughnut',
+                    {
+                        labels: channelRows.map(c => c.channel),
+                        datasets: [{
+                            data: channelRows.map(c => Number(c.visits)),
+                            backgroundColor: channelRows.map((c, i) => channelPalette[i % channelPalette.length]),
+                            borderWidth: channelRows.map(c => (crossFilters.channel === c.channel ? 4 : 1)),
+                            borderColor: '#ffffff',
+                        }],
+                    },
+                    { plugins: { legend: { position: 'bottom' } } },
+                    (idx) => {
+                        const row = channelRows[idx];
+                        if (row && row.channel) toggleCrossFilter('channel', row.channel);
+                    }
+                );
+
+                // 3. Gráfico Tipo de Visitante (Anónimo vs Otros usuarios registrados)
+                const userTypeRows = data.byUserType || [];
+                renderChart(
+                    'chartUserTypes',
+                    'doughnut',
+                    {
+                        labels: userTypeRows.map(u => USER_TYPE_LABELS[u.user_type] || u.user_type),
+                        datasets: [{
+                            data: userTypeRows.map(u => Number(u.visits)),
+                            backgroundColor: ['#0f766e', '#2563eb'],
+                            borderWidth: userTypeRows.map(u => (crossFilters.user_type === u.user_type ? 4 : 1)),
+                            borderColor: '#ffffff',
+                        }],
+                    },
+                    { plugins: { legend: { position: 'bottom' } } },
+                    (idx) => {
+                        const row = userTypeRows[idx];
+                        if (row && row.user_type) toggleCrossFilter('user_type', row.user_type);
+                    }
+                );
+
+                // 4. Gráfico Dispositivos (clic filtra por dispositivo)
+                const deviceRows = data.byDevice || [];
+                renderChart(
+                    'chartDevices',
+                    'doughnut',
+                    {
+                        labels: deviceRows.map(d => d.device_type),
+                        datasets: [{
+                            data: deviceRows.map(d => Number(d.visits)),
+                            backgroundColor: ['#0f3d24', '#16a34a', '#0284c7', '#f59e0b'],
+                            borderWidth: deviceRows.map(d => (crossFilters.device === d.device_type ? 4 : 1)),
+                            borderColor: '#ffffff',
+                        }],
+                    },
+                    { plugins: { legend: { position: 'bottom' } } },
+                    (idx) => {
+                        const row = deviceRows[idx];
+                        if (row && row.device_type) toggleCrossFilter('device', row.device_type);
+                    }
+                );
+
+                // 5. Gráfico Idiomas (clic en barra filtra por idioma)
+                const langRows = data.byLanguage || [];
+                renderChart(
+                    'chartLanguages',
+                    'bar',
+                    {
+                        labels: langRows.map(l => l.lang.toUpperCase()),
+                        datasets: [{
                             label: 'Visitas',
-                            data: (data.daily || []).map(d => Number(d.pageviews)),
-                            borderColor: '#15803d',
-                            backgroundColor: 'rgba(21,128,61,0.12)',
-                            fill: true,
-                            tension: 0.3,
-                        },
-                        {
-                            label: 'Visitantes Únicos',
-                            data: (data.daily || []).map(d => Number(d.unique_visitors)),
-                            borderColor: '#0369a1',
-                            backgroundColor: 'rgba(3,105,161,0.08)',
-                            fill: false,
-                            tension: 0.3,
-                        },
-                    ],
-                });
+                            data: langRows.map(l => Number(l.visits)),
+                            backgroundColor: langRows.map(l => (crossFilters.lang === l.lang ? '#0369a1' : '#15803d')),
+                            borderRadius: 6,
+                        }],
+                    },
+                    { plugins: { legend: { display: false } } },
+                    (idx) => {
+                        const row = langRows[idx];
+                        if (row && row.lang) toggleCrossFilter('lang', row.lang);
+                    }
+                );
 
-                // Gráfico Canales
-                renderChart('chartChannels', 'doughnut', {
-                    labels: (data.byChannel || []).map(c => c.channel),
-                    datasets: [{
-                        data: (data.byChannel || []).map(c => Number(c.visits)),
-                        backgroundColor: ['#15803d', '#0284c7', '#7c3aed', '#d97706', '#0f766e', '#64748b', '#dc2626'],
-                    }],
-                }, { plugins: { legend: { position: 'bottom' } } });
-
-                // Gráfico Dispositivos
-                renderChart('chartDevices', 'doughnut', {
-                    labels: (data.byDevice || []).map(d => d.device_type),
-                    datasets: [{
-                        data: (data.byDevice || []).map(d => Number(d.visits)),
-                        backgroundColor: ['#0f3d24', '#16a34a', '#0284c7', '#f59e0b'],
-                    }],
-                }, { plugins: { legend: { position: 'bottom' } } });
-
-                // Gráfico Idiomas
-                renderChart('chartLanguages', 'bar', {
-                    labels: (data.byLanguage || []).map(l => l.lang.toUpperCase()),
-                    datasets: [{
-                        label: 'Visitas',
-                        data: (data.byLanguage || []).map(l => Number(l.visits)),
-                        backgroundColor: '#15803d',
-                        borderRadius: 6,
-                    }],
-                }, { plugins: { legend: { display: false } } });
-
-                // Tabla Países
+                // 6. Tabla Países (clic en fila filtra por país)
                 const totalCountryVisits = (data.byCountry || []).reduce((acc, r) => acc + Number(r.visits), 0) || 1;
                 const tc = document.querySelector('#tableCountries tbody');
                 tc.innerHTML = (data.byCountry || []).length
-                    ? data.byCountry.map(r => `<tr>
-                        <td>${countryFlag(r.country_code)} <strong>${esc(r.country_name)}</strong> <span class="mono">(${esc(r.country_code)})</span></td>
-                        <td>${Number(r.visits).toLocaleString('es-CL')}</td>
-                        <td>${Number(r.unique_visitors).toLocaleString('es-CL')}</td>
-                        <td>${Math.round((Number(r.visits) / totalCountryVisits) * 100)}%</td>
-                    </tr>`).join('')
-                    : '<tr><td colspan="4" class="empty">Aún sin visitas registradas en este período.</td></tr>';
+                    ? data.byCountry.map(r => {
+                        const sel = crossFilters.country === r.country_code ? ' selected-row' : '';
+                        return `<tr class="clickable-row${sel}" data-filter-country="${esc(r.country_code)}" data-filter-country-name="${esc(r.country_name)}">
+                            <td>${countryFlag(r.country_code)} <strong>${esc(r.country_name)}</strong> <span class="mono">(${esc(r.country_code)})</span></td>
+                            <td>${Number(r.visits).toLocaleString('es-CL')}</td>
+                            <td>${Number(r.unique_visitors).toLocaleString('es-CL')}</td>
+                            <td>${Math.round((Number(r.visits) / totalCountryVisits) * 100)}%</td>
+                        </tr>`;
+                    }).join('')
+                    : '<tr><td colspan="4" class="empty">Sin visitas para este filtro.</td></tr>';
+                tc.querySelectorAll('[data-filter-country]').forEach(tr => {
+                    tr.addEventListener('click', () => {
+                        toggleCrossFilter('country', tr.dataset.filterCountry, tr.dataset.filterCountryName);
+                    });
+                });
 
-                // Tabla Páginas
+                // 7. Tabla Páginas (clic en fila filtra por página)
                 const tp = document.querySelector('#tablePages tbody');
                 tp.innerHTML = (data.byPage || []).length
-                    ? data.byPage.map(r => `<tr>
-                        <td class="mono">${esc(r.page_path)}</td>
-                        <td><span class="tag tag-gray">${esc((r.page_lang || 'es').toUpperCase())}</span></td>
-                        <td>${Number(r.visits).toLocaleString('es-CL')}</td>
-                        <td>${Number(r.unique_visitors).toLocaleString('es-CL')}</td>
-                    </tr>`).join('')
-                    : '<tr><td colspan="4" class="empty">Sin datos aún.</td></tr>';
+                    ? data.byPage.map(r => {
+                        const sel = crossFilters.page === r.page_path ? ' selected-row' : '';
+                        return `<tr class="clickable-row${sel}" data-filter-page="${esc(r.page_path)}">
+                            <td class="mono">${esc(r.page_path)}</td>
+                            <td><span class="tag tag-gray">${esc((r.page_lang || 'es').toUpperCase())}</span></td>
+                            <td>${Number(r.visits).toLocaleString('es-CL')}</td>
+                            <td>${Number(r.unique_visitors).toLocaleString('es-CL')}</td>
+                        </tr>`;
+                    }).join('')
+                    : '<tr><td colspan="4" class="empty">Sin datos para este filtro.</td></tr>';
+                tp.querySelectorAll('[data-filter-page]').forEach(tr => {
+                    tr.addEventListener('click', () => toggleCrossFilter('page', tr.dataset.filterPage));
+                });
 
-                // Tabla Referrers
-                const tr = document.querySelector('#tableReferrers tbody');
-                const refRows = (data.byReferrer || []).map(r => `<tr>
-                    <td class="mono">${esc(r.referrer_host)}</td>
-                    <td>${channelBadge(r.channel)}</td>
-                    <td>${Number(r.visits).toLocaleString('es-CL')}</td>
-                </tr>`);
-                const utmRows = (data.byUtm || []).map(u => `<tr>
+                // 8. Tabla Referrers (clic en fila filtra por canal)
+                const trBody = document.querySelector('#tableReferrers tbody');
+                const refRows = (data.byReferrer || []).map(r => {
+                    const sel = crossFilters.channel === r.channel ? ' selected-row' : '';
+                    return `<tr class="clickable-row${sel}" data-filter-channel="${esc(r.channel)}">
+                        <td class="mono">${esc(r.referrer_host)}</td>
+                        <td>${channelBadge(r.channel)}</td>
+                        <td>${Number(r.visits).toLocaleString('es-CL')}</td>
+                    </tr>`;
+                });
+                const utmRows = (data.byUtm || []).map(u => `<tr class="clickable-row" data-filter-channel="Campaña UTM">
                     <td class="mono">UTM: ${esc(u.utm_source || '-')} / ${esc(u.utm_campaign || '-')}</td>
                     <td><span class="tag tag-amber">Campaña</span></td>
                     <td>${Number(u.visits).toLocaleString('es-CL')}</td>
                 </tr>`);
-                tr.innerHTML = [...utmRows, ...refRows].join('') || '<tr><td colspan="3" class="empty">Sin referrers todavía.</td></tr>';
+                trBody.innerHTML = [...utmRows, ...refRows].join('') || '<tr><td colspan="3" class="empty">Sin referrers para este filtro.</td></tr>';
+                trBody.querySelectorAll('[data-filter-channel]').forEach(tr => {
+                    tr.addEventListener('click', () => toggleCrossFilter('channel', tr.dataset.filterChannel));
+                });
 
-                // Tabla Eventos
+                // 9. Tabla Eventos (clic en fila filtra por evento)
                 const te = document.querySelector('#tableEvents tbody');
                 te.innerHTML = (data.byEvent || []).length
-                    ? data.byEvent.map(e => `<tr>
-                        <td>${esc(EVENT_LABELS[e.event_type] || e.event_type)}</td>
-                        <td><strong>${Number(e.total).toLocaleString('es-CL')}</strong></td>
-                        <td>${Number(e.unique_visitors).toLocaleString('es-CL')}</td>
-                    </tr>`).join('')
-                    : '<tr><td colspan="3" class="empty">Sin eventos registrados.</td></tr>';
+                    ? data.byEvent.map(e => {
+                        const sel = crossFilters.event === e.event_type ? ' selected-row' : '';
+                        return `<tr class="clickable-row${sel}" data-filter-event="${esc(e.event_type)}">
+                            <td>${esc(EVENT_LABELS[e.event_type] || e.event_type)}</td>
+                            <td><strong>${Number(e.total).toLocaleString('es-CL')}</strong></td>
+                            <td>${Number(e.unique_visitors).toLocaleString('es-CL')}</td>
+                        </tr>`;
+                    }).join('')
+                    : '<tr><td colspan="3" class="empty">Sin eventos para este filtro.</td></tr>';
+                te.querySelectorAll('[data-filter-event]').forEach(tr => {
+                    tr.addEventListener('click', () => toggleCrossFilter('event', tr.dataset.filterEvent));
+                });
 
-                // Tabla Bots
+                // 10. Tabla Bots
                 const tb = document.querySelector('#tableBots tbody');
                 tb.innerHTML = (data.botActivity || []).length
                     ? data.botActivity.map(b => `<tr>
@@ -655,11 +944,14 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                     </tr>`).join('')
                     : '<tr><td colspan="4" class="empty">Aún no han pasado bots SEO/IA en este período.</td></tr>';
 
-                // Tabla Recientes
+                // 11. Últimas 60 visitas
                 recentCache = data.recent || [];
                 renderRecentTable(document.getElementById('liveSearch').value);
             } catch (err) {
-                alert('Error cargando analítica: ' + err.message);
+                console.error('Error cargando analítica:', err);
+            } finally {
+                wrap.classList.remove('is-loading');
+                setTimeout(notifyParentHeight, 120);
             }
         }
 
@@ -668,15 +960,30 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                 document.querySelectorAll('#rangeButtons button').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentRange = btn.dataset.range;
+                crossFilters.date = '';
+                renderActiveFilterChips();
                 loadStats();
             });
         });
 
         document.getElementById('botFilter').addEventListener('change', (e) => {
             currentBots = e.target.value;
+            renderActiveFilterChips();
             loadStats();
         });
 
+        document.getElementById('kpiCardOrganic').addEventListener('click', () => {
+            toggleCrossFilter('channel', 'Orgánico (Buscador)');
+        });
+
+        document.getElementById('kpiCardBots').addEventListener('click', () => {
+            currentBots = currentBots === 'only' ? 'exclude' : 'only';
+            document.getElementById('botFilter').value = currentBots;
+            renderActiveFilterChips();
+            loadStats();
+        });
+
+        document.getElementById('clearAllFiltersBtn').addEventListener('click', clearAllCrossFilters);
         document.getElementById('refreshBtn').addEventListener('click', loadStats);
         document.getElementById('liveSearch').addEventListener('input', (e) => renderRecentTable(e.target.value));
 
@@ -689,21 +996,9 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             });
         });
 
-        function notifyParentHeight() {
-            if (window.parent && window.parent !== window) {
-                const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-                window.parent.postMessage({ type: 'caliperAnalyticsHeight', height: h }, window.location.origin);
-            }
-        }
-
-        const _origRenderRecentTable = renderRecentTable;
-        renderRecentTable = function (filterText = '') {
-            _origRenderRecentTable(filterText);
-            setTimeout(notifyParentHeight, 60);
-        };
-
         window.addEventListener('resize', () => setTimeout(notifyParentHeight, 80));
-        loadStats().finally(() => setTimeout(notifyParentHeight, 250));
+        renderActiveFilterChips();
+        loadStats();
     </script>
 </body>
 </html>

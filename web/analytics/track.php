@@ -6,6 +6,7 @@
 require_once dirname(__DIR__) . '/auth/security.php';
 iniciarSesionSegura();
 require_once __DIR__ . '/schema.php';
+require_once __DIR__ . '/auth_analytics.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -27,6 +28,13 @@ require dirname(__DIR__) . '/auth/db.php';
 if (!isset($conn) || !$conn || (isset($conn->connect_error) && $conn->connect_error)) {
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'Sin conexión a base de datos']);
+    exit;
+}
+
+// No registrar el tráfico propio de las cuentas administradoras (solo por usuario autenticado, nunca por IP)
+if (esAdminAnalitica($conn)) {
+    $conn->close();
+    echo json_encode(['success' => true, 'ignored' => 'admin_user']);
     exit;
 }
 

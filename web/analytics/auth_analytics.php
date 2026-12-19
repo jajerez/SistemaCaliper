@@ -79,6 +79,42 @@ function esAdminAnalitica($conn): bool
     return in_array($email, CALIPER_ANALYTICS_ADMINS, true);
 }
 
+/**
+ * Devuelve todos los identificadores de usuario (usernames y correos en minúsculas)
+ * pertenecientes a los administradores en la tabla `usuarios`, para filtrar su propio
+ * tráfico sin afectar visitas anónimas ni otros usuarios desde la misma IP/computador.
+ */
+function obtenerIdentificadoresAdmins($conn): array
+{
+    $ids = CALIPER_ANALYTICS_ADMINS;
+    if ($conn && empty($conn->connect_error)) {
+        $placeholders = implode(',', array_fill(0, count(CALIPER_ANALYTICS_ADMINS), '?'));
+        $types        = str_repeat('s', count(CALIPER_ANALYTICS_ADMINS));
+        $sql          = "SELECT username, email FROM usuarios WHERE LOWER(email) IN ({$placeholders}) OR LOWER(username) IN ({$placeholders})";
+        $stmt         = $conn->prepare($sql);
+        if ($stmt) {
+            $params = array_merge(CALIPER_ANALYTICS_ADMINS, CALIPER_ANALYTICS_ADMINS);
+            $stmt->bind_param($types . $types, ...$params);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            if ($res) {
+                while ($row = $res->fetch_assoc()) {
+                    $u = strtolower(trim((string) ($row['username'] ?? '')));
+                    $e = strtolower(trim((string) ($row['email'] ?? '')));
+                    if ($u !== '') {
+                        $ids[] = $u;
+                    }
+                    if ($e !== '') {
+                        $ids[] = $e;
+                    }
+                }
+            }
+            $stmt->close();
+        }
+    }
+    return array_values(array_unique($ids));
+}
+
 function exigirAdminAnalitica($conn, bool $comoJson = false): string
 {
     iniciarSesionSegura();
