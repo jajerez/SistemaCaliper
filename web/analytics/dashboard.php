@@ -38,6 +38,10 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             --border: #d7e3dc;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: var(--bg);
@@ -94,7 +98,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
         .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
         .btn-outline.active { background: var(--forest); color: #fff; border-color: var(--forest); }
 
-        .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; transition: opacity 0.15s; }
+        .wrap { width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; transition: opacity 0.15s; }
+        .wrap > *, .grid-2 > *, .grid-equal > *, .grid-3 > *, .kpi-grid > * { min-width: 0; }
         .wrap.is-loading { opacity: 0.72; }
         .toolbar {
             background: var(--surface);
@@ -177,6 +182,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             border-radius: 14px;
             padding: 18px;
             box-shadow: 0 2px 10px rgba(15, 61, 36, 0.03);
+            min-width: 0;
+            max-width: 100%;
         }
         .card-head {
             display: flex;
@@ -196,10 +203,10 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             padding: 2px 8px;
             border-radius: 999px;
         }
-        .chart-box { position: relative; height: 255px; width: 100%; }
-        .chart-box canvas { cursor: pointer; }
+        .chart-box { position: relative; height: 255px; width: 100%; max-width: 100%; min-width: 0; }
+        .chart-box canvas { cursor: pointer; max-width: 100% !important; }
 
-        .table-wrap { overflow-x: auto; }
+        .table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #edf2ef; }
         th {
@@ -248,6 +255,8 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             padding: 10px 12px;
             background: #f8fbf9;
             font-size: 0.78rem;
+            min-width: 0;
+            max-width: 100%;
         }
         .seo-link-box strong { display: block; color: var(--forest); margin-bottom: 4px; }
         .seo-link-box code {
@@ -265,9 +274,96 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             .kpi-grid { grid-template-columns: repeat(3, 1fr); }
             .grid-2, .grid-equal, .grid-3, .seo-links { grid-template-columns: 1fr; }
         }
-        @media (max-width: 640px) {
-            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-            .wrap { padding: 12px; }
+        @media (max-width: 767.98px) {
+            .wrap { padding: 10px; gap: 12px; }
+            body.is-embed .wrap { padding: 4px 0 14px; gap: 12px; }
+            .topbar { padding: 10px 12px; }
+            .topbar-inner { gap: 8px; }
+            .brand { gap: 9px; min-width: 0; }
+            .brand img { height: 28px; flex-shrink: 0; }
+            .brand h1 { font-size: 0.92rem; }
+            .brand small { font-size: 0.69rem; }
+            .top-actions { width: 100%; justify-content: space-between; gap: 6px; }
+            .badge-admin { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.71rem; }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px;
+                gap: 10px;
+                border-radius: 12px;
+            }
+            .pill-group { width: 100%; gap: 6px; }
+            #rangeButtons { display: flex; flex-wrap: wrap; }
+            #rangeButtons > span { width: 100%; margin-right: 0 !important; margin-bottom: 2px; }
+            #rangeButtons .btn {
+                flex: 1 1 auto;
+                justify-content: center;
+                min-height: 38px;
+                padding: 6px 10px;
+                font-size: 0.78rem;
+            }
+            .toolbar .pill-group:last-child {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .toolbar .pill-group:last-child .tag {
+                grid-column: 1 / -1;
+                text-align: center;
+                padding: 5px 10px;
+                white-space: normal;
+                line-height: 1.3;
+            }
+            #botFilter {
+                grid-column: 1 / -1;
+                width: 100%;
+                min-height: 42px;
+                font-size: 16px;
+                padding: 8px 10px;
+            }
+            #refreshBtn, #csvBtn {
+                width: 100%;
+                justify-content: center;
+                min-height: 40px;
+                padding: 8px 10px;
+            }
+
+            .active-filters-bar { padding: 10px 12px; gap: 8px; }
+            .clear-filters-btn { width: 100%; text-align: center; min-height: 36px; }
+
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .kpi { padding: 12px; border-radius: 12px; }
+            .kpi-label { font-size: 0.68rem; }
+            .kpi-value { font-size: 1.38rem; }
+            .kpi-sub { font-size: 0.7rem; overflow-wrap: break-word; }
+
+            .card { padding: 12px; border-radius: 12px; }
+            .card-head { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
+            .card-head h2 { font-size: 0.9rem; }
+            .chart-box { height: 220px !important; overflow: hidden; }
+            .grid-3 .chart-box { height: 205px !important; }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+                font-size: 16px;
+                min-height: 40px;
+                padding: 8px 10px;
+            }
+            table { font-size: 0.75rem; }
+            th, td { padding: 7px 8px; }
+            #tableRecent { min-width: 680px; }
+            .seo-link-box { padding: 10px; }
+            .seo-link-box code { font-size: 0.7rem; overflow-wrap: anywhere; }
+            .seo-link-box .copy-btn { width: 100%; justify-content: center; min-height: 38px; }
+        }
+        @media (max-width: 420px) {
+            .kpi-grid { gap: 8px; }
+            .kpi { padding: 10px; }
+            .kpi-value { font-size: 1.24rem; }
+            .chart-box { height: 205px !important; }
+            .grid-3 .chart-box { height: 195px !important; }
         }
     </style>
 </head>
@@ -621,6 +717,7 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             if (!labels.length) {
                 bar.classList.remove('visible');
                 container.innerHTML = '';
+                scheduleHeightSync();
                 return;
             }
 
@@ -640,6 +737,7 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
                     loadStats();
                 });
             });
+            scheduleHeightSync();
         }
 
         function buildQueryUrl(withCsv = false) {
@@ -676,11 +774,19 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             });
         }
 
+        let heightSyncTimer = null;
         function notifyParentHeight() {
             if (window.parent && window.parent !== window) {
-                const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-                window.parent.postMessage({ type: 'caliperAnalyticsHeight', height: h }, window.location.origin);
+                const wrapEl = document.getElementById('dashboardWrap');
+                const measured = wrapEl
+                    ? Math.ceil(wrapEl.getBoundingClientRect().height + 16)
+                    : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                window.parent.postMessage({ type: 'caliperAnalyticsHeight', height: measured }, window.location.origin);
             }
+        }
+        function scheduleHeightSync(delay = 60) {
+            if (heightSyncTimer) clearTimeout(heightSyncTimer);
+            heightSyncTimer = setTimeout(notifyParentHeight, delay);
         }
 
         function renderRecentTable(filterText = '') {
@@ -996,7 +1102,22 @@ $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
             });
         });
 
-        window.addEventListener('resize', () => setTimeout(notifyParentHeight, 80));
+        window.addEventListener('resize', () => scheduleHeightSync(80));
+        window.addEventListener('orientationchange', () => scheduleHeightSync(180));
+        window.addEventListener('load', () => scheduleHeightSync(100));
+        window.addEventListener('message', (ev) => {
+            if (ev.origin !== window.location.origin) return;
+            if (ev.data && ev.data.type === 'caliperAnalyticsRequestHeight') {
+                scheduleHeightSync(40);
+            }
+        });
+        if (typeof ResizeObserver !== 'undefined') {
+            const wrapObserverEl = document.getElementById('dashboardWrap');
+            if (wrapObserverEl) {
+                const ro = new ResizeObserver(() => scheduleHeightSync(50));
+                ro.observe(wrapObserverEl);
+            }
+        }
         renderActiveFilterChips();
         loadStats();
     </script>

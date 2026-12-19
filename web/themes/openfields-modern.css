@@ -1468,4 +1468,31 @@ body.of-modern .footer-custom p {
     left: auto;
     right: 0;
   }
+
+  body.of-modern #tab10.content.active {
+    padding: 10px 8px !important;
+    overflow: hidden;
+  }
+
+  body.of-modern #tab10 .caliper-analytics-header {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  body.of-modern #tab10 .caliper-analytics-fullscreen-btn {
+    width: 100%;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  body.of-modern #tab10 #caliperAnalyticsFrame {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 480px !important;
+    display: block;
+  }
 }

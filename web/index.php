@@ -1385,9 +1385,9 @@
         <!-- tab10.- Pestaña exclusiva de Analítica Mundial & SEO (solo admins OpenFields) -->
         <div class="container">
             <div class="content" id="tab10">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 caliper-analytics-header">
                     <h4 class="mb-0"><b>Analítica Mundial y SEO — OpenFields Calyper</b></h4>
-                    <a href="analytics/dashboard.php" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+                    <a href="analytics/dashboard.php" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success caliper-analytics-fullscreen-btn">
                         <i class="fas fa-external-link-alt" aria-hidden="true"></i> Pantalla completa
                     </a>
                 </div>
@@ -1396,16 +1396,27 @@
                     data-src="analytics/dashboard.php?embed=1"
                     src="about:blank"
                     title="Dashboard de Analítica Mundial y SEO"
-                    style="width:100%; min-height:920px; border:0; border-radius:12px; background:transparent;"
+                    style="width:100%; min-height:920px; border:0; border-radius:12px; background:transparent; display:block;"
                 ></iframe>
             </div>
         </div>
         <script>
             (function () {
+                function requestAnalyticsHeight() {
+                    var frame = document.getElementById('caliperAnalyticsFrame');
+                    if (frame && frame.contentWindow && frame.getAttribute('src') !== 'about:blank') {
+                        try {
+                            frame.contentWindow.postMessage({ type: 'caliperAnalyticsRequestHeight' }, window.location.origin);
+                        } catch (_e) {}
+                    }
+                }
                 function ensureAnalyticsFrameLoaded() {
                     var frame = document.getElementById('caliperAnalyticsFrame');
-                    if (frame && frame.getAttribute('src') === 'about:blank') {
+                    if (!frame) return;
+                    if (frame.getAttribute('src') === 'about:blank') {
                         frame.setAttribute('src', frame.getAttribute('data-src'));
+                    } else {
+                        setTimeout(requestAnalyticsHeight, 80);
                     }
                 }
                 document.addEventListener('click', function (ev) {
@@ -1413,13 +1424,35 @@
                     if (trigger) {
                         setTimeout(ensureAnalyticsFrameLoaded, 20);
                     }
+                    var themeToggle = ev.target && ev.target.closest ? ev.target.closest('[data-of-theme-toggle]') : null;
+                    if (themeToggle) {
+                        setTimeout(requestAnalyticsHeight, 180);
+                    }
+                });
+                var tab10El = document.getElementById('tab10');
+                if (tab10El && typeof MutationObserver !== 'undefined') {
+                    var tab10Observer = new MutationObserver(function () {
+                        if (tab10El.classList.contains('active')) {
+                            ensureAnalyticsFrameLoaded();
+                        }
+                    });
+                    tab10Observer.observe(tab10El, { attributes: true, attributeFilter: ['class', 'style'] });
+                }
+                window.addEventListener('resize', function () {
+                    setTimeout(requestAnalyticsHeight, 120);
+                });
+                window.addEventListener('orientationchange', function () {
+                    setTimeout(requestAnalyticsHeight, 220);
                 });
                 window.addEventListener('message', function (ev) {
                     if (ev.origin !== window.location.origin) return;
                     if (ev.data && ev.data.type === 'caliperAnalyticsHeight' && ev.data.height) {
                         var frame = document.getElementById('caliperAnalyticsFrame');
                         if (frame) {
-                            frame.style.height = Math.max(760, Number(ev.data.height) + 28) + 'px';
+                            var isMobileView = window.innerWidth < 768;
+                            var minH = isMobileView ? 480 : 760;
+                            var pad = isMobileView ? 20 : 28;
+                            frame.style.height = Math.max(minH, Number(ev.data.height) + pad) + 'px';
                         }
                     }
                 });
